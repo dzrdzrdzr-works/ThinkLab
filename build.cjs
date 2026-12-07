@@ -20,10 +20,10 @@ if (/^https?:$/.test(location.protocol)) {
   }
 }
 </script>`;
-const sources = ['core','choice','planning','evidence','app'];
+const sources = ['core','choice','planning','evidence','logic','risk','search','checkpoints','lessons','journal','ui','learn','reports','share','app'];
 const scripts = sources.map(name => text(name + '.js')).join('\n;\n');
 if (/<\/script\b/i.test(scripts)) throw Error('Escape inline closing script tags before bundling');
-const slots = new Map([['<!--PWA-->',pwa], ['/*STYLE*/',text('style.css')], ['/*SCRIPTS*/',scripts]]);
+const slots = new Map([['<!--PWA-->',pwa], ['/*STYLE*/',text('style.css')+'\n'+text('experience.css')], ['/*SCRIPTS*/',scripts]]);
 const html = text('shell.html').replace(/<!--PWA-->|\/\*(?:STYLE|SCRIPTS)\*\//g, key => {
   if (!slots.has(key)) throw Error('Duplicate template slot ' + key);
   const value = slots.get(key);

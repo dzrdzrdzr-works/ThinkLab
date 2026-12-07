@@ -1,0 +1,124 @@
+/* Layout for guided work, lessons, reports and narrow screens. */
+:root{--blue:#425f9a;--gold:#f4ce79}
+body{overflow-wrap:anywhere}
+h1,h2,h3{font-weight:720}
+a{color:var(--green);text-underline-offset:4px}
+.hero{background:linear-gradient(115deg,#103e37,#1b5748);color:#fffdf1;padding:clamp(26px,4vw,48px);gap:6%}
+.hero>div>.kicker{color:#c7e4ce;letter-spacing:.15em}
+.hero .lead,.hero>div>.fine{color:#d5e7df}
+.hero>div .primary{background:var(--gold);border-color:var(--gold);color:#183e34}
+.hero>div .primary:hover{background:#ffdf98}
+.hero>div button:not(.primary){background:transparent;color:white;border-color:#94b8aa}
+.hero>div button:not(.primary):hover{background:#ffffff17}
+.demo{color:var(--ink);background:#fffef9;border:0;padding:25px 27px}
+.demo input[type=range]{width:100%;accent-color:var(--green)}
+.demo .track span{white-space:nowrap;font-variant-numeric:tabular-nums;transition:width .2s,margin .2s}
+.demo .track .c{font-size:12px;overflow:visible}
+.demo .kicker{margin:0}
+.demo .spread{margin-bottom:13px}
+button.card strong{font-size:20px;margin-bottom:6px}
+button.card .muted{font-size:15px}
+button.card .end{font-size:13px;font-weight:500;color:#486c61}
+.cardtop{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:12px;color:var(--soft);font-size:14px}
+.cardtop .symbol{margin:0}
+.cardtop>b{font-size:21px;font-weight:400}
+.symbol.logic{background:#efe8fb;color:#674597}
+.symbol.risk{background:#fae7df;color:#934527}
+.symbol.search{background:#e6eed6;color:#4c6720}
+.how{margin:36px 0 0}
+.how p{font-size:15px;color:var(--soft);margin-top:7px}
+.resume,.recent{margin-bottom:20px}
+.resume{background:#fff3d5;padding:16px 22px;border-radius:14px}
+.resume small{color:#584a24}
+.tools{margin:18px 0}
+textarea,input[type=search]{display:block;width:100%;background:white;color:var(--ink);font:inherit;border:1px solid #aebfb5;border-radius:9px;padding:10px 12px}
+input[type=search]{display:inline-block;width:min(100%,265px);padding:8px 10px}
+textarea{resize:vertical;min-height:94px;margin-top:6px}
+.workhead{margin-bottom:18px}
+.workhead h1{font-size:clamp(24px,3.2vw,36px)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:22px;align-items:start}
+.material{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.material .spread{margin-bottom:14px}
+.material .table{background:#fdfefb}
+.material td,.material th{padding:10px 9px}
+.reference{margin-top:14px}
+.scratch{display:block;color:var(--soft);font-size:14px;margin-top:18px}
+.scratch textarea{font-size:16px}
+.num{display:inline-grid;place-items:center;background:var(--green);color:white;width:24px;height:24px;border-radius:7px;font-size:14px;margin-right:9px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.checks .opt{margin:0}
+.sure{display:flex;align-items:center;gap:9px;margin:19px 0;font-size:14px;cursor:pointer}
+#answer>small{display:block;margin-top:10px}
+#answer .primary{width:100%}
+#answer legend{font-size:17px}
+.split,.stageGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.stageGrid{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));margin-bottom:20px;gap:10px}
+.scores{background:#f4f7f2;border-radius:12px;margin:12px 0 18px;padding:16px}
+.stageGrid .scores{margin:0}
+.score{display:grid;grid-template-columns:5em 1fr 3.2em;align-items:center;gap:7px;margin:9px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.score b{text-align:right}
+.bar{height:9px;border-radius:8px;background:#dae3db;overflow:hidden}
+.bar i{height:100%;display:block;background:#256959;border-radius:8px}
+.chart{display:flex;gap:5px;align-items:end;border-bottom:1px solid var(--line);padding:12px 0 6px;margin-bottom:7px}
+.column{flex:auto;max-width:64px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.column>div{height:70px;margin:4px auto;width:min(80%,34px);display:flex;align-items:end;background:#edf1ed;border-radius:5px 5px 0 0;overflow:hidden}
+.column i{background:var(--green);width:100%}
+.column i.post{background:var(--blue)}
+#profile{margin-top:24px}
+.lineitem{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.schedule{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+.schedule .good{margin-top:8px}
+.wraptext{white-space:pre-wrap}
+.review{padding:8px 0}
+.review>summary{line-height:1.9}
+.review[open]>summary{margin-bottom:12px}
+.review h3{margin-top:18px}
+.review details{margin-top:14px}
+.stack>.card{width:100%}
+#mistakes>.panel{margin:15px 0}
+.panel>h2:not(:first-child){margin-top:24px}
+#quizResult>div{margin-bottom:0}
+@media(max-width:940px){
+ .workspace{grid-template-columns:1fr;max-width:740px;margin:auto}
+ .material{position:static;max-height:none;overflow:visible}
+ .workhead{max-width:740px;margin:0 auto 14px}
+ .hero{gap:22px}
+}
+@media(max-width:790px){
+ .split{grid-template-columns:1fr}
+ .hero{padding:24px 19px}
+ .hero h1{font-size:clamp(31px,9vw,44px)}
+ .hero .lead{font-size:15px}
+ .hero .actions{gap:8px}
+ .hero .actions button{padding:10px 12px;font-size:14px}
+ .demo{padding:17px}
+ .demo .lines{grid-template-columns:34px 1fr;gap:5px}
+ .demo .track .c{font-size:10px}
+ .grid{gap:12px}
+ .how .grid{gap:18px}
+ .table th,.table td{padding:8px 6px;min-width:50px}
+ .material .table{margin-left:-7px;margin-right:-7px}
+ .material .table td,.material .table th{min-width:48px;padding:8px 5px}
+ .panel{padding:17px 15px}
+ .workhead .kicker{margin:0}
+ .workhead .spread{gap:2px}
+ .workhead .link{font-size:14px}
+ .checks .opt{padding:10px}
+ .stageGrid{grid-template-columns:1fr}
+ .top nav button{min-height:44px}
+ select{max-width:100%}
+ .metrics>div{min-width:78px;padding:10px}
+ .metrics b{font-size:21px}
+ .metrics small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ .schedule,.resume,#storage,#persist,dialog,.actions{display:none!important}
+ .panel{break-inside:auto}
+ .review{break-inside:auto}
+ .stageGrid,.scores,table,tr{break-inside:avoid}
+ .table{overflow:visible}
+ .score{grid-template-columns:1fr auto}
+ .bar{display:none}
+ .review>summary{list-style:none}
+}

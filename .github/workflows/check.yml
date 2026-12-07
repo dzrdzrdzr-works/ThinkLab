@@ -14,4 +14,5 @@ jobs:
           node-version: 22
       - run: node build.cjs
       - run: node tests/run.cjs
+      - run: node tests/browser.cjs
       - run: git diff --exit-code -- docs
