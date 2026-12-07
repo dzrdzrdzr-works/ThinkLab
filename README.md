@@ -1,6 +1,6 @@
 # ThinkLab · 思维实验室
 
-[**打开在线版 →**](https://dzrdzrdzr.github.io/ThinkLab/)　·　[下载离线版](https://github.com/dzrdzrdzr/ThinkLab/raw/refs/heads/main/docs/index.html)　·　[使用与部署](DEPLOY.md)
+[**打开在线版 →**](https://dzrdzrdzr-works.github.io/ThinkLab/)　·　[下载离线版](https://github.com/dzrdzrdzr-works/ThinkLab/raw/refs/heads/main/docs/index.html)　·　[使用与部署](DEPLOY.md)
 
 **当解题需要的知识都可以查阅时，你会怎样解决问题？**
 
@@ -10,7 +10,7 @@
 
 ## 一分钟开始
 
-打开[思维实验室](https://dzrdzrdzr.github.io/ThinkLab/)即可答题。需要断网使用时，点页面右上角的「离线版」，保存 HTML 后双击打开。无需安装软件或申请密钥。
+打开[思维实验室](https://dzrdzrdzr-works.github.io/ThinkLab/)即可答题。需要断网使用时，点页面右上角的「离线版」，保存 HTML 后双击打开。无需安装软件或申请密钥。
 
 - 想知道先练什么 → 做 6 道综合测评题 → 按错题查看学习建议。
 - 已经有具体困扰 → 选一个专项 → 确认规则 → 独立做 2 题 → 看方法和例子 → 练 2 题 → 换场景独立复测 2 题。
