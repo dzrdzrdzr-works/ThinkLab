@@ -1,5 +1,7 @@
 # ThinkLab · 思维实验室
 
+[**打开在线版 →**](https://dzrdzrdzr.github.io/ThinkLab/)　·　[下载离线版](https://github.com/dzrdzrdzr/ThinkLab/raw/refs/heads/main/docs/index.html)　·　[使用与部署](DEPLOY.md)
+
 **当解题需要的知识都可以查阅时，你会怎样解决问题？**
 
 在日常任务中找到一次具体失误，学一个可以马上使用的方法，再换一个场景独立尝试。免费自测、中文界面、免注册。题目生成、判分与复盘都在浏览器内运行。
@@ -8,7 +10,7 @@
 
 ## 一分钟开始
 
-下载仓库中的 [单文件版](docs/index.html)（在 GitHub 文件页面点 Download raw file），保存为 HTML 后双击打开。无需 Python、Node、模型或密钥。也可以把 `docs/` 发布到 GitHub Pages，详见 [部署说明](DEPLOY.md)。
+打开[思维实验室](https://dzrdzrdzr.github.io/ThinkLab/)即可答题。需要断网使用时，点页面右上角的「离线版」，保存 HTML 后双击打开。无需安装软件或申请密钥。
 
 - 想知道先练什么 → 做 6 道综合测评题 → 按错题查看学习建议。
 - 已经有具体困扰 → 选一个专项 → 确认规则 → 独立做 2 题 → 看方法和例子 → 练 2 题 → 换场景独立复测 2 题。
