@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="一套免费、免注册的个人思维练习。用日常决策、任务规划和证据判断题，发现容易出错的步骤，练习方法，再换题检验。">
+<title>ThinkLab · 思维实验室</title>
+<meta name="theme-color" content="#174f44">
+<script>
+if (/^https?:$/.test(location.protocol)) {
+  for (const [rel, href] of [['manifest','./manifest.webmanifest'], ['icon','./icon-192.png'], ['apple-touch-icon','./icon-192.png']]) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = href;
+    document.head.append(link);
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
+      .catch(error => console.warn('无法启用离线缓存，仍可下载单文件版。', error));
+  }
+}
+</script>
+<style>*{box-sizing:border-box}
+:root{--green:#174f44;--ink:#172e29;--soft:#526760;--line:#d5ded6;--paper:#fafaf6;--mint:#e4f0e8;--bad:#963f1f}
+body{margin:0;background:var(--paper);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.row,nav,footer,.actions,.spread{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top{min-height:74px;justify-content:space-between}
+button,a,input,select{font:inherit}
+button,a,summary,input[type=file]{cursor:pointer}
+button,.button,#download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:white;color:var(--green);border:1px solid #bbc9bf;border-radius:10px;padding:9px 18px;font-weight:600;min-height:42px;transition:background .12s,border-color .12s}
+button:hover,.button:hover,#download:hover{border-color:var(--green);background:#edf4ef}
+button:disabled{cursor:default;opacity:.55}
+button.primary{background:var(--green);border-color:var(--green);color:white}button.primary:hover{background:#206859}
+button.brand,nav button,.link{border:0;background:none}
+button.brand{font:750 24px Arial;letter-spacing:-1px;gap:9px;padding:0;color:var(--ink)}
+nav{gap:3px}nav button{font-size:15px;color:var(--soft);padding:8px 18px}nav button.active{color:var(--green);background:var(--mint)}
+#download{font-size:14px;padding:6px 14px}
+.link{padding:3px;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.skip{position:absolute;left:-1000px}.skip:focus{left:10px;top:8px;background:white;padding:8px;z-index:2}
+:focus-visible{outline:3px solid #147fa1;outline-offset:3px}main:focus{outline:0}
+main{min-height:70vh;padding:34px 0 48px}
+h1,h2,h3,p{margin:0 0 12px}h1,h2,h3{line-height:1.38;letter-spacing:-.025em}
+h1{font-size:clamp(27px,4vw,40px)}h2{font-size:23px}h3{font-size:18px}
+p:last-child{margin-bottom:0}
+small,.muted,footer{color:var(--soft);font-size:14px}.fine{font-size:13px;color:var(--soft)}
+.kicker{font-weight:700;color:var(--green);font-size:13px;letter-spacing:.09em;margin-bottom:12px}
+.hero{display:grid;grid-template-columns:1.07fr 1fr;gap:5%;align-items:center;border-radius:23px;background:#e5efe7;padding:clamp(23px,4.6vw,58px);margin-bottom:34px}
+.hero h1{font-size:clamp(34px,4.45vw,57px);line-height:1.24;font-weight:780;letter-spacing:-.045em;margin-bottom:18px}
+.hero .lead{max-width:440px;color:#415d53;font-size:16px}
+.actions{margin-top:20px}.spread{justify-content:space-between}.spread>h2,.spread>h3{margin:0}
+.panel,button.card,.demo{border:1px solid var(--line);background:white;border-radius:16px;padding:24px;text-align:left}
+.demo{box-shadow:0 9px 24px #1c473709;border-color:#cedcd1}
+.demo h2{font-size:20px}.demo p{font-size:14px}
+.demo .row button{flex:1;white-space:nowrap;font-size:15px;padding:7px}
+.lines{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:8px;margin:18px 0 22px;font-size:13px}
+.track{display:flex;height:35px}.track span{display:grid;place-items:center;border-radius:5px;font-weight:700}
+.track .a{background:#bcd8c4;width:75%}.track .b{background:#f5d394;width:50%}.track .c{background:#244f46;color:white;width:25%}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin:16px 0 24px}
+button.card{display:flex;align-items:flex-start;flex-direction:column;color:var(--ink);font-weight:400;justify-content:flex-start;transition:box-shadow .14s,border-color .14s}
+button.card:hover{border-color:#67998a;box-shadow:0 5px 20px #173a3210}
+.card .end{margin-top:auto;color:var(--green);font-weight:700;padding-top:14px}
+.symbol{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:13px;margin-bottom:16px;color:#155748;background:#dbeee2}
+.symbol.planning{color:#86551b;background:#f8e9c9}.symbol.evidence{color:#405992;background:#e4eaf9}
+.col{max-width:824px;margin:auto}.col>.panel,.stack>*+*,details+details{margin-top:16px}
+.strip,.note,.result{padding:18px 22px;border-radius:12px;background:#e8f1ea;margin:18px 0}.strip{background:#eeefe6}
+.note{background:#f5f0df}.result p,.note p{margin:6px 0}
+.bad{color:var(--bad)}.good{color:#106047}.danger{color:var(--bad)}
+.pill{display:inline-block;border-radius:7px;padding:3px 10px;font-size:13px;background:#eff2ec;color:#39594e;font-weight:600}
+fieldset{border:none;margin:18px 0 0;padding:0;min-width:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+label.opt{display:flex;align-items:baseline;gap:10px;border:1px solid var(--line);border-radius:10px;margin:7px 0;padding:11px 15px;background:white;cursor:pointer}
+label.opt:hover,label.opt:has(:checked){border-color:#397669;background:#eef6ee}
+input[type=radio],input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;margin:0;flex:none;align-self:center}
+.table{overflow:auto;margin:15px 0 19px;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px;font-variant-numeric:tabular-nums;background:white}
+th,td{padding:10px 13px;border-bottom:1px solid #e4eae4}th{background:#eef3ed;color:#354e46}tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}summary{font-weight:600;color:var(--green);padding:6px 0}details{border-top:1px solid var(--line);padding-top:6px}
+ol,ul{padding-left:24px}li{margin:8px 0}progress{width:100%;height:10px;accent-color:var(--green);margin:5px 0 16px}
+select{border:1px solid #b6c7be;border-radius:9px;padding:9px;background:white;color:var(--ink)}
+.metrics{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.metrics>div{flex:1;min-width:110px;background:#edf2eb;border-radius:12px;padding:14px}.metrics b{display:block;font-size:25px}
+footer.wrap{border-top:1px solid var(--line);padding:20px 0 32px}.empty{padding:50px 0}
+@media(max-width:790px){.hero{grid-template-columns:1fr;gap:26px}.grid{grid-template-columns:1fr}.top{padding:12px 0 5px}.top nav{order:3;width:100%;justify-content:space-between;gap:0;flex-wrap:nowrap}nav button{padding:7px 10px;font-size:14px}.hero .lead{max-width:100%}main{padding-top:20px}.panel,.demo,button.card{padding:18px}.symbol{margin-bottom:10px}.table table{font-size:14px}th,td{padding:8px;min-width:64px}.actions button{padding:9px 14px}.demo .row{gap:6px}.demo .row button{font-size:14px}.strip,.note,.result{padding:15px}.hero{padding:21px}.hero h1{font-size:36px}}
+@media print{header,footer.wrap,.actions,button,.skip{display:none!important}main,.wrap,.col{width:100%;max-width:none;padding:0}body{background:white;font-size:12pt}.panel{border:0;padding:6px}.table{overflow:visible}details{break-inside:avoid}details>*{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap top"><button class="brand" data-go="home" aria-label="ThinkLab 首页"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#174f44"/><path d="M7 25h7v-7h7v-7h8" stroke="#fffbea" stroke-width="3.6" fill="none"/></svg>ThinkLab</button><nav aria-label="主导航" id="nav"></nav><a id="download" href="./index.html" download="ThinkLab.html">↓ 离线版</a></div></header>
+<main id="main" class="wrap" tabindex="-1"><noscript>请在浏览器中启用 JavaScript 后打开本页。所有题目都在本机计算。</noscript></main>
+<footer class="wrap"><span>ThinkLab　思维实验室 · 试用版 0.1</span><button data-go="about" class="link">评分与隐私</button><span id="persist"></span></footer>
+<input type="file" id="upload" accept="application/json,.json" hidden>
+<script>'use strict';
+const packs={}, keys=['choice','planning','evidence'], titles={choice:'多条件决策',planning:'任务规划',evidence:'证据判断'};
+const levels=['','基础','进阶','挑战'];
+const modes={survey:'综合测评',path:'专项学习',practice:'自由训练',daily:'每日挑战',retest:'独立复测'};
+const phases={base:'独立初测',train:'方法练习',post:'换题复测',free:'自由训练',daily:'每日挑战'};
+function rng(seed){
+  return ()=>{let t=seed=(seed+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296};
+}
+function shuffle(a,r){const b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function day(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function dailySpec(d=new Date()){
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  return {k:keys[n%3],seed:n+1,v:Math.floor(n/3)%8,l:2,p:'daily'};
+}
+function sequence(mode,k,l,seed,variant=0){
+  const one=(key,v,p)=>({k:key,l,seed:(seed+v*1999+keys.indexOf(key)*37)>>>0||1,v,p});
+  const pair=(key,v,p)=>[one(key,v,p),one(key,v+1,p)];
+  if(mode==='daily')return [dailySpec()];
+  if(mode==='survey')return keys.flatMap(key=>pair(key,0,'base'));
+  if(mode==='retest')return pair(k,4,'post');
+  if(mode==='practice')return [one(k,variant,'free')];
+  return [...pair(k,0,'base'),...pair(k,2,'train'),...pair(k,4,'post')];
+}
+const question=a=>packs[a.k].make(a.seed,a.l,a.v);
+const same=(a,b)=>a.length===b.length && b.every(i=>a.includes(i));
+function grade(a){
+  const q=question(a),choiceOK=q.correct===a.pick,filterOK=!q.feasible||same(a.set,q.feasible);
+  return {q,choiceOK,filterOK,ok:choiceOK&&filterOK};
+}
+function checked(a){
+  if(!a||!keys.includes(a.k)||![1,2,3].includes(a.l)||!Number.isInteger(a.seed)||a.seed<1||a.seed>4294967295||
+     !Number.isInteger(a.v)||a.v<0||a.v>7||!Object.hasOwn(phases,a.p)||!Object.hasOwn(modes,a.mode)||
+     !Number.isSafeInteger(a.at)||a.at<1||a.at>8640000000000000||!Number.isInteger(a.sec)||a.sec<0||
+     typeof a.help!=='boolean'||typeof a.sure!=='boolean'||typeof a.group!=='string'||!/^[0-9-]{5,42}$/.test(a.group))throw Error('记录的格式或版本不匹配');
+  const q=question(a),valid=i=>Number.isInteger(i)&&i>=0&&i<q.options.length;
+  if(!valid(a.pick)||!Array.isArray(a.set)||a.set.length>q.options.length||!a.set.every(valid)||new Set(a.set).size!==a.set.length||
+     (q.feasible?!a.set.length:a.set.length!==0))throw Error('记录的选项无效');
+  const {k,l,seed,v,p,pick,set,sec,at,help,sure,mode,group}=a;
+  return {k,l,seed,v,p,pick,set,sec,at,help,sure,mode,group};
+}
+function mergeRecords(old,doc){
+  if(doc?.format!=='thinklab-1'||!Array.isArray(doc.records)||doc.records.length>15000)throw Error('请选择由此版本导出的 JSON 备份（最多 15000 条）');
+  const unique=new Map();
+  for(const a of [...old,...doc.records.map(checked)])unique.set([a.group,a.at,a.k,a.v,a.seed].join('/'),a);
+  return [...unique.values()].sort((a,b)=>a.at-b.at);
+}
+
+;
+// 每个场景依次给出任务、计量单位、附加要求和候选名称。
+packs.choice = (() => {
+  const scenes = [
+    ['给读书会订场地', '人', '有投影', '河畔 松林 东街 书屋 南山 青禾 临江'],
+    ['印一批活动手册', '本', '能送货', '墨点 纸桥 云印 方格 蓝图 新页 小满'],
+    ['预约团体合影', '人', '有室内场地', '晨光 快门 初见 胶片 映山 远景 木棉'],
+    ['定制纪念徽章', '枚', '能单独包装', '铜星 微光 小鹿 圆点 海风 星野 拾贝'],
+    ['安排团队培训', '人', '有录播', '知行 启明 远帆 方舟 望山 星桥 春晖'],
+    ['订会议餐盒', '份', '能提供素餐', '青葱 谷雨 小灶 食光 麦田 四季 禾香'],
+    ['预约展馆讲解', '人', '有耳机', '城南 西岸 石桥 新城 东港 青谷 北园'],
+    ['定制礼品袋', '个', '可印图案', '竹青 布谷 青岚 梧桐 远山 木白 长川']
+  ];
+  function make(seed, level, variant) {
+    const r = rng(seed), int = (a,b) => a + Math.floor(r() * (b-a+1));
+    const [name,unit,extra,names] = scenes[variant % 8];
+    const split = variant % 2 === 1;
+    const n = split ? int(4,12)*10 : int(12,40);
+    const days = int(3,9), rate = int(5,14);
+    const base = split ? (rate+3)*n : int(22,65)*10;
+    const step = split ? int(Math.ceil(n/3),n) : int(5,18), budget = base+4*step;
+    const labels = shuffle(names.split(' '),r);
+    const totalLabel = split ? '总费用' : '报价';
+    const conditions = [`本次需要 ${n} ${unit}，一家必须全部接下`, `准备时间最多 ${days} 天`];
+    if (level >= 2) conditions.push(`还要求${extra}`);
+    if (level === 3) conditions.push(`总费用不超过 ${budget} 元`);
+    const brief = conditions.join('，')+'。'+(split
+      ? `按实际需要的 ${n} ${unit}计费，每单再付一次固定费。没有其他费用。`
+      : '表中报价是本次全部费用。');
+    const cols = ['方案',`上限（${unit}）`,'准备天数'];
+    if (level >= 2) cols.push(extra);
+    cols.push(...(split ? [`元/${unit}`,'固定费（元）'] : ['报价（元）']));
+
+    // 构造边界、低价但违规、单价便宜但总价高的对照。打乱后再独立求解。
+    const count = int(2,3);
+    const offsets = shuffle([0,2,level===3 ? 4 : 3].slice(0,count),r);
+    const reverse = r()<0.55;
+    const records = offsets.map((k,i)=>[i===0?n:n+int(1,9), i===1?days:int(1,days-1),true,k,
+      reverse ? (k===0 ? rate+int(1,3) : rate-int(0,2)) : rate+int(-2,3)]);
+    records.push([n-int(1,3),days-1,true,-1,rate-1],
+      [n+int(1,4),days+1,true,r()<0.5?-2:1,rate-1]);
+    if (level>=2) records.push([n,days,false,r()<0.5?-3:3,rate-2]);
+    if (level===3) records.push([n+2,days-1,true,5,rate+2]);
+    const data = shuffle(records,r).map(([cap,d,has,k,unitPrice],i)=>{
+      const target = base+k*step;
+      const fixed = target-n*unitPrice;
+      const price = split ? n*unitPrice+fixed : target;
+      const invalid = [];
+      if (cap<n) invalid.push(`上限只有 ${cap} ${unit}，还差 ${n-cap} ${unit}`);
+      if (d>days) invalid.push(`需要 ${d} 天，超过 ${days} 天的期限`);
+      if (level>=2 && !has) invalid.push(`不满足“${extra}”的要求`);
+      if (level===3 && price>budget) invalid.push(`费用为 ${price} 元，超出预算 ${price-budget} 元`);
+      const row = [labels[i],cap,d,...(level>=2 ? [has?'是':'否'] : []),...(split?[unitPrice,fixed]:[price])];
+      const calc = split ? `${n} × ${unitPrice} + ${fixed} = ${price} 元` : `${price} 元`;
+      return {row:row.map(String),price,invalid,calc};
+    });
+    const feasible = data.map((_,i)=>i).filter(i=>!data[i].invalid.length);
+    const ranked = [...feasible].sort((a,b)=>data[a].price-data[b].price);
+    const correct = ranked[0], best = data[correct].price;
+    const options = data.map(({row,price,invalid,calc},i)=>({
+      label:row[0],
+      why:invalid.length ? invalid.join('，')+'。' :
+        `符合全部要求，${totalLabel}为 ${calc}。`+(i===correct?'这是可行方案中的最低价。':`比最低价多 ${price-best} 元。`)
+    }));
+    const excluded = data.filter(x=>x.invalid.length).map(x=>x.row[0]+x.invalid.join('，')).join('。');
+    const comparison = ranked.map(i=>data[i].row[0]+'需付 '+data[i].calc).join('。');
+    return {name,brief,cols,rows:data.map(x=>x.row),options,correct,feasible,
+      ask:'符合全部要求的方案中，哪一个总费用最低？',
+      focus:split?'比较实际总费用':'逐项核对限制条件',
+      hint:split?'检查哪些费用按数量收取，哪些只收一次。':'把每项要求写成一列，逐行打勾。注意刚好达到界限的情况。',
+      explain:`先排除不符合要求的方案。${excluded}。再按总费用从低到高排列。${comparison}。应选${options[correct].label}。`,
+      tip:split?'分别写出数量、单价、一次性费用，统一换算成同一批订单的总价，再比较。':'给每个被排除的方案标出一条违反的要求。再核对一次恰好等于上限或下限的方案。'
+    };
+  }
+  return {
+    title:'多条件决策',
+    problem:'我做选择时，经常漏掉一个重要条件。',
+    intro:'从几份报价中找出所有可行方案，再选出实际花费最低的一项。',
+    skill:'先核对硬条件，再比较总成本',
+    lesson:['列出必须满足的条件，标清上限、下限以及能否取等号。','逐行检查，给每个淘汰的方案写下一条理由，保留所有符合要求的选项。','统一数量和计费单位，把一次性费用算进去。最后比较总价。'],
+    example:'给 10 人租车，必须同坐一辆。8 座车再便宜也应排除。其余两家都是 10 座，一家每人 15 元加 80 元服务费，另一家全包 200 元。前者共 230 元，选全包能省 30 元。',
+    field:'下次订行程或选服务时，找三个真实候选。写下非满足不可的条件，圈出合格项，再按同一口径算一次总费用。',
+    study:'从必要条件、边界值和约束优化入手。试着放宽一个限制，看看哪些方案重新可选，以及最低费用会怎样变化。',
+    rule:{ask:'一次活动最多允许 20 人报名。以下哪个人数刚好达到上限且允许报名？',options:['19 人','20 人','21 人'],correct:1,explain:'“最多 20 人”允许正好 20 人。19 人也允许，但没有达到上限。'},
+    make
+  };
+})();
+
+;
+packs.planning = (() => {
+  // 每组依次提供两条工作线、独立准备、合并处理和最后一步。
+  const scenes = [
+    ['准备直播', '搭景', '调灯', '接线', '调音', '核对提词稿', '联合试录', '开播检查'],
+    ['发出一批订单', '分拣', '装箱', '整理单据', '复核单据', '安排车辆', '核对箱单', '装车'],
+    ['开设临时展览', '布置展墙', '挂画', '安装投影', '调试投影', '备好导览册', '检查展区', '开馆验收'],
+    ['交付活动海报', '整理文案', '校对文案', '绘制插图', '调整配色', '核对署名', '合成初稿', '导出成品'],
+    ['布置读书会', '摆放座椅', '贴座位号', '搭台', '摆放讲桌', '整理签到册', '检查会场', '入场准备'],
+    ['发布一集播客', '剪辑人声', '调整音量', '选配音乐', '剪辑音乐', '编写简介', '混音', '打包上传'],
+    ['布置市集摊位', '搭起货架', '摆放商品', '摆放展板', '贴好海报', '清点包装袋', '调整陈列', '开摊检查'],
+    ['交付培训材料', '整理讲义', '校对讲义', '制作插图', '校对插图', '核对名单', '图文排版', '打包交付']
+  ];
+  const graphs = [
+    {0:[], 1:[0], 2:[], 6:[1,2]},
+    {0:[], 1:[0], 2:[], 3:[2], 4:[], 6:[1,3,4]},
+    {0:[], 1:[0], 2:[], 3:[2], 4:[], 5:[1,3], 6:[4,5]}
+  ];
+  function make(seed, level, variant) {
+    const r = rng(seed);
+    const draw = (a,b) => a + Math.floor(r() * (b-a+1));
+    const [name,...labels] = scenes[variant];
+    const deps = graphs[level-1], ids = Object.keys(deps).map(Number);
+    const speed = variant % 2 === 1;
+    const time = n => n + ' 分钟';
+    // 每条从起点通往最后一步的路径都必须完成。枚举路径便于逐条解释。
+    function pathsTo(i) {
+      return deps[i].length ? deps[i].flatMap(j => pathsTo(j).map(p => [...p,i])) : [[i]];
+    }
+    const paths = pathsTo(6);
+    let durations, lengths, total, choices, explain;
+    for (;;) {
+      durations = labels.map(() => draw(10,22));
+      if (level > 1) durations[4] = draw(20,level === 2 ? 38 : 52);
+      lengths = paths.map(p => p.reduce((n,i) => n + durations[i],0));
+      if (new Set(lengths).size !== paths.length) continue;
+      total = Math.max(...lengths);
+      if (!speed) break;
+      // 永远提供最后一步和三个前置步骤。只保留有唯一最佳选项的题。
+      const actions = [...shuffle(ids.slice(0,-1),r).slice(0,3),6];
+      choices = actions.map(i => {
+        const cut = draw(2,Math.min(12,durations[i]-1));
+        const after = lengths.map((n,j) => n - (paths[j].includes(i) ? cut : 0));
+        const end = Math.max(...after);
+        const gain = total-end;
+        const reason = gain === 0 ? '原本决定工期的工作线没有缩短。'
+          : gain < cut ? '另一条工作线也要等完，实际只能提前 ' + time(gain) + '。'
+          : '总工期也缩短 ' + time(gain) + '。';
+        return {label:labels[i] + '缩短 ' + time(cut), why:reason + '调整后需要 ' + time(end) + '。',end};
+      });
+      const best = Math.min(...choices.map(o => o.end));
+      if (choices.filter(o => o.end === best).length === 1 && choices.filter(o=>o.end<total).length>=2) break;
+    }
+    const detail = paths.map((p,j) => p.map(i => labels[i]).join(' → ') + '共 ' + time(lengths[j])).join('，');
+    explain = detail + '。各条线都要完成，最早用时为其中最长的 ' + time(total) + '。';
+    if (speed) {
+      const best = Math.min(...choices.map(o => o.end));
+      explain += '逐项单独重算，' + choices.map(o => o.label + '后需 ' + time(o.end)).join('，') + '。最短是 ' + time(best) + '。';
+      choices.forEach(o => { o.ok = o.end === best; });
+    } else {
+      const sum = ids.reduce((s,i)=>s+durations[i],0);
+      const other = Math.max(...lengths.filter(n=>n<total));
+      const wrong = [
+        [sum, '这是所有工作逐项相加的时间。独立小组可以同时开工。'],
+        [other, '这条工作线只需这么久，但还有一条工作线未能及时完成。'],
+        [total-durations[6], '此时刚好能开始' + labels[6] + '，还需 ' + time(durations[6]) + '。'],
+        [total+durations[6], '最后一步已经包含在最长工作线内，无需再加一次。']
+      ];
+      const unique = new Map(wrong.slice().reverse());
+      choices = [{label:time(total),why:'这个用时覆盖了所有前置工作和最后一步，也利用了能同时进行的时间。',ok:true},
+        ...[...unique].reverse().slice(0,3).map(([n,why])=>({label:time(n),why,ok:false}))];
+    }
+    const ordered = shuffle(choices,r);
+    return {
+      name,
+      brief:'从现在开始计时。表中列出了全部工作，每项都有独立人员和设备。只需等待表中指定的前置工作全部完成，满足条件就立即开始，无其他等待。' + labels[6] + '完成即结束。' + (speed?'只能选一项提速，其他耗时保持不变。':''),
+      cols:['工作','必须先完成','耗时'],
+      rows:ids.map(i=>[labels[i],deps[i].map(j=>labels[j]).join('、') || '无',time(durations[i])]),
+      ask:speed?'哪一项调整能让全部工作最早结束？':'完成全部工作最快需要多久？',
+      options:ordered.map(({label,why})=>({label,why})),
+      correct:ordered.findIndex(o=>o.ok),explain,
+      hint:speed?'每次只改一行。重新检查所有必须等待的工作，看看最终能提前几分钟。':'从第 0 分钟开始，在每行旁写下最早结束时间。遇到多个前置条件，检查哪一项最后完成。',
+      focus:speed?'比较提速效果':'估算最早完工时间',
+      tip:speed?'给每种提速方案单独画一条时间线，圈出调整后最后完成的前置工作，再比较最终工期。':'把能同时开工的任务分行写。每一行都标出开始和结束时间，汇合处检查有没有漏等或重复相加。'
+    };
+  }
+  return {
+    title:'找出决定工期的步骤',
+    problem:'我把每一步的时间都算过了，为什么安排还是会延期？',
+    intro:'判断哪些事可以同时做、什么时候能完成，以及把时间省在哪里最有用。',
+    skill:'关键路径法',
+    lesson:['写下每一步必须等的事。没有前置条件、也不争用同一资源的事可以同时开始。','从第 0 分钟往后算。每一步的最早完成时间，等于前置步骤中最晚的完成时间加上这一步的耗时。','从终点倒着找每次让大家等得最久的那条线。改一个耗时再重算，原来较快的那条线也可能成为瓶颈。'],
+    example:'两组人同时布置餐桌和准备餐点，分别要 20 和 15 分钟。两组都完成后还要摆盘 5 分钟，最快共用 25 分钟。即使布置餐桌节省 8 分钟，也要等餐点备好，最后用时 20 分钟，只提前了 5 分钟。',
+    field:'挑明天一件需要多人配合的事，写下每一步在等谁。先估算最早结束时间，再选一个想加快的步骤重算。结束后核对实际等得最久的是哪一步。',
+    study:'先学任务依赖图和关键路径法。拿自己的日程画两条同时进行的任务线，试着让其中一步晚 5 分钟，再判断最终交付会不会跟着推迟。进阶可学如何安排共用同一个人或设备的工作。',
+    rule:{ask:'本练习中，每项工作都有独立人员和设备。如果表中写着“必须先完成甲、乙”，这项工作何时可以开始？',options:['甲、乙中任一项完成时','甲和乙都完成时','表中所有排在它上面的工作都完成时'],correct:1,explain:'这里列出的每个前置条件都必须满足。表格的行序不增加额外限制。'},
+    make
+  };
+})();
+
+;
+(() => {
+  const groups = [
+    ['客服换了回复模板', '工单', ['查询', '退换', '申诉'], '旧模板', '新模板'],
+    ['图书馆调整还书流程', '还书批次', ['小批', '中批', '大批'], '原流程', '新流程'],
+    ['仓库试用分拣路线', '订单', ['小件', '中件', '大件'], '原路线', '新路线'],
+    ['工作室更换剪辑工具', '视频', ['短片', '中片', '长片'], '旧工具', '新工具']
+  ];
+  const trials = [
+    ['打印店调试设备', '印完同一份画册', ['速度', '慢速', '快速'], ['纸张', '薄纸', '厚纸'], ['色彩', '彩色', '黑白'], ['印面', '单面', '双面']],
+    ['录音室导出音频', '导出同一段录音', ['软件', '旧版', '新版'], ['音质', '标准', '高清'], ['声道', '单声道', '双声道'], ['降噪', '开启', '关闭']],
+    ['设计师导出图片', '导出同一套图片', ['画质', '普通', '精细'], ['格式', '甲格式', '乙格式'], ['电脑', '笔记本', '台式机'], ['水印', '添加', '不加']],
+    ['工作室备份文件', '备份同一批文件', ['压缩', '开启', '关闭'], ['接口', '左侧', '右侧'], ['硬盘', '甲盘', '乙盘'], ['校验', '开启', '关闭']]
+  ];
+  const pick = (a, r) => a[Math.floor(r() * a.length)];
+  const fmt = x => String(Math.round(x * 100) / 100);
+  const answer = (q, good, others, r) => {
+    const options = shuffle([good, ...others], r);
+    return {...q, options, correct:options.findIndex(o => o.label === good.label)};
+  };
+
+  function weighted(scene, level, r) {
+    const [name, unit, names, old, fresh] = groups[scene];
+    const weights = level === 1 ? [50,50] : level === 2 ? [75,25] : [50,30,20];
+    const a = shuffle(weights, r);
+    const b = level === 1 ? shuffle([20,80], r) : a.slice(1).concat(a[0]);
+    const kinds = a.map((_, i) => names[a.length === 2 ? 2*i : i]);
+    const before = a.map((_, i) => 5 + 10*i + Math.floor(4*r()));
+    const step = pick([-2,-1,0,1,2], r);
+    const shift = level === 1 ? a.map(() => step) : a.map(() => pick([-3,-2,-1,1,2,3], r));
+    const after = before.map((v,i) => v + shift[i]);
+    const avg = (times, counts) => counts.reduce((s,n,i) => s+n*times[i],0)/100;
+    const orig = avg(before,a), raw = avg(after,b), matched = avg(after,a);
+    const calc = (times,counts) => '(' + times.map((v,i) => counts[i]+'×'+v).join('＋') + ') ÷ 100';
+    const rows = kinds.flatMap((k,i) => [[old,k,String(a[i]),String(before[i])],[fresh,k,String(b[i]),String(after[i])]]);
+    const label = x => fmt(x)+' 分钟';
+    const why = '按原来的数量分配，使用新记录中各类的平均用时。'+calc(after,a)+' = '+fmt(matched)+' 分钟。';
+    const decoys = [
+      [raw,'这是新记录的实际平均值，沿用了新一批的类别比例。'],
+      [orig,'这是原记录的平均值。题目只要求保留原来的比例，还需换成新的各类用时。'],
+      [after.reduce((x,y)=>x+y,0)/a.length,'这是各类用时的简单平均，只有各类数量相同或恰好抵消时才适用。'],
+      [avg(before,b),'这里用反了。应把原来的数量和新的用时配对。'],
+      [avg(after,a.slice().reverse()),'请按类别名称配对数量和用时，核对有没有把两类的数量换反。'],
+      [matched+1,'逐类计算总分钟数并相加，最后除以总数 100。'],
+      [matched-1,'检查每一类所占的比例，以及最后相加的结果。'],
+      [matched+2,'先按原来的比例分配 100 个任务，再加总各类用时。']
+    ];
+    const seen = new Set([label(matched)]), others = [];
+    for (const [x,why] of decoys) {
+      if (seen.has(label(x))) continue;
+      seen.add(label(x)); others.push({label:label(x),why});
+      if (others.length === 3) break;
+    }
+    return answer({
+      name, focus:'分组比较',
+      brief:'两批各有 100 个'+unit+'。从'+old+'换成'+fresh+'后，总平均用时从 '+fmt(orig)+' 分钟变成 '+fmt(raw)+' 分钟。两批的类别比例不同。',
+      cols:['方案', '类别', '数量', '平均分钟数'], rows:level === 3 ? shuffle(rows,r) : rows,
+      ask:'如果按“'+old+'”那批的类别比例安排 100 个任务，各类都用“'+fresh+'”记录的平均分钟数，每个任务平均要多久？结果如有需要保留两位小数，可用计算器。',
+      explain:why+' 和原来的 '+fmt(orig)+' 分钟相比，这次比较固定了类别比例。记录中仍可能有其他差异，单凭这一步不能断定是方案造成了变化。',
+      hint:'先写出原来每类有多少个任务，再找同一类别在新方案下的用时。总分钟数除以任务总数就是平均值。',
+      tip:'练加权平均。把两批任务都按第一批的构成重算，分别写下实际平均值和固定比例后的结果。'
+    },{label:label(matched),why},others,r);
+  }
+
+  function compare(scene,level,r) {
+    const [name,job,...available] = trials[scene];
+    const fields = shuffle(available.slice(0,level+1),r);
+    const t = Math.floor(r()*fields.length), target = fields[t][0];
+    const hasPair = level === 1 || r() >= 0.25;
+    const n = [0,3,4,6][level];
+    // Encode the non-target settings as distinct bit patterns. Repeat one
+    // pattern with the target flipped only if a valid comparison should exist.
+    const patterns = shuffle(Array.from({length:2**level},(_,i)=>i),r);
+    const base = Array.from({length:n-Number(hasPair)},(_,i)=>{
+      let p = patterns[i];
+      return fields.map((f,j)=>j===t ? (i%2) : ((p>>(j<t?j:j-1))&1));
+    });
+    if (hasPair) base.push(base[0].map((v,j)=>j===t?1-v:v));
+    const rows = shuffle(base,r).map((bits,i)=>['甲乙丙丁戊己'[i], ...bits.map((v,j)=>fields[j][1+v]),String(20+Math.floor(71*r()))]);
+    const valid=[], wrong=[];
+    rows.forEach((x,i)=>rows.slice(i+1).forEach(y=>{
+      const diffs=fields.filter((_,j)=>x[j+1]!==y[j+1]).map(f=>f[0]);
+      const label=x[0]+' 和 '+y[0];
+      if(diffs.length===1 && diffs[0]===target) {
+        valid.push({label,why:'这两轮只有'+target+'不同，用时分别为 '+x[x.length-1]+' 秒和 '+y[y.length-1]+' 秒。'});
+      } else {
+        const why=diffs.includes(target)?'这两轮同时改变了'+diffs.join('、')+'，无法单独比较'+target+'。':'这两轮的'+target+'相同，改变的是'+diffs.join('、')+'。';
+        wrong.push({label,why});
+      }
+    }));
+    const none={label:'没有符合条件的两轮',why:hasPair?'还可以再逐列核对。'+valid[0].label+'仅有'+target+'不同。':'每轮在其他设置上的组合都不同。想单独比较'+target+'，可以复制甲的设置，只切换'+target+'再测。'};
+    const good=valid[0]||none;
+    const others=shuffle(wrong,r).slice(0,hasPair?2:3);
+    if(hasPair) others.push(none);
+    return answer({
+      name, focus:'选择对照',
+      brief:'每轮都要'+job+'，表外条件保持一致。你想直接比较两种'+target+'设置下的耗时。每行代表一轮独立测试。',
+      cols:['轮次',...fields.map(f=>f[0]),'秒'],rows,
+      ask:'表里有没有两轮只改变了“'+target+'”，其余设置完全相同？找出这两轮，或选择“没有符合条件的两轮”。',
+      explain:(hasPair?good.label+'符合条件。':'没有符合条件的两轮。')+good.why+' 耗时差距的大小不能用来挑选对照。要了解结果是否稳定，还可以重复测试。',
+      hint:'先遮住耗时和要研究的那一列，把其余设置完全相同的轮次放在一起，再看目标列有没有变化。',
+      tip:'练控制变量。给表格圈出目标列和结果列，其余列完全一致的两行才有可能组成合适的对照。'
+    },good,others,r);
+  }
+  packs.evidence = {
+    title:'判断证据够不够',
+    problem:'我看得懂数字，却拿不准两组结果能不能直接比。',
+    intro:'从日常记录中找出影响比较的条件，检查一个结论有多少依据。',
+    skill:'分组比较与控制变量',
+    lesson:['写下你想比较的条件和想观察的结果。把同时变化的其他条件圈出来。','两批对象的类别比例不同时，选一套共同的数量，分别乘以各类平均值。相加后除以总数，再比较。','比较单项设置时，找其他条件相同、只有目标设置不同的两轮。缺少这组记录时，说明还需补测什么。'],
+    example:'两家店做小单都要 2 分钟，大单都要 8 分钟。甲店接了 8 个小单和 2 个大单，平均 3.2 分钟。乙店的比例相反，平均 6.8 分钟。如果都接 5 个小单和 5 个大单，两店就都是 5 分钟。想再比较两套点单界面，还要让客流、人员等条件尽量相同。',
+    field:'明天找一句“换了方案，效率提高了”的说法。写出另一个可能同时变化的条件，再说明怎样比较能把它固定下来。',
+    study:'先练加权平均和对照实验。遇到两批结果，分别检查样本构成和同时变化的条件。',
+    rule:{ask:'表里一行写着“数量 10，平均分钟数 4”，表示这一类有 10 个任务，每个平均用 4 分钟。它们加起来用了多少分钟？',options:['4 分钟','14 分钟','40 分钟','无法确定'],correct:2,explain:'数量乘以每个任务的平均用时就是总用时。10 × 4 = 40 分钟。'},
+    make(seed,level,variant){
+      const r=rng(seed);
+      return (variant%2?compare:weighted)(Math.floor(variant/2),level,r);
+    }
+  };
+})();
+
+;
+
+const $=s=>document.querySelector(s),main=$('#main'),storeKey='thinklab:1',online=location.protocol.startsWith('http');
+const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0]||1;
+let records=[],saved=true,protectedCopy=false,run=null,route='home',level=1,notice='',clock=0,draft=null;
+try{const raw=localStorage.getItem(storeKey);if(raw)records=mergeRecords([],JSON.parse(raw))}catch{saved=false;protectedCopy=true}
+function persist(){if(protectedCopy)return;try{localStorage.setItem(storeKey,JSON.stringify(backup()));saved=true}catch{saved=false}}
+function backup(){return {format:'thinklab-1',records}}
+const button=(text,cmd,cls='')=>`<button type="button" class="${cls}" data-go="${cmd}">${text}</button>`;
+const actions=(...items)=>`<div class="actions">${items.join('')}</div>`;
+const badge=t=>`<span class="pill">${t}</span>`;
+const list=arr=>`<ol>${arr.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const count=arr=>`${arr.filter(a=>grade(a).ok).length} / ${arr.length}`;
+const time=a=>new Date(a.at).toLocaleString('zh-CN',{hour12:false});
+const metric=(label,n)=>`<div><small>${label}</small><b>${n}</b></div>`;
+const col=h=>`<div class="col">${h}</div>`;
+const icon=k=>`<span class="symbol ${k}"><svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({choice:'<path d="M4 7l2 2 4-5M14 7h12M4 16l2 2 4-5M14 16h12M4 23h6m4 0h12"/>',planning:'<path d="M4 4v22h23M9 8h9m-9 7h5m4 0h8m-11 7h10" stroke-width="2.6"/>',evidence:'<circle cx="13" cy="13" r="9"/><path d="m20 20 7 7M9 15v-3m4 3V8m4 7v-5"/>'})[k]}</svg></span>`;
+const table=(cols,rows)=>`<div class="table" tabindex="0" role="region" aria-label="数据表，可横向滚动"><table><thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function page(html,active=route){
+ $('#nav').innerHTML=[['home','测评'],['train','训练'],['library','方法库'],['history','我的记录']].map(([id,t])=>button(t,id,id===active?'active':'')).join('');
+ $('#nav .active')?.setAttribute('aria-current','page');
+ $('#download').href=online?'./index.html':location.href.split('#')[0];
+ $('#download').textContent=online?'↓ 离线版':'↓ 保存副本';
+ $('#persist').textContent=saved?'记录只保存在此浏览器，可在「我的记录」中备份。':'本地存储不可用或读取失败，请及时导出本次记录。';
+ main.innerHTML=(notice?`<p class="note" role="status">${notice}</p>`:'')+html;notice='';
+ window.scrollTo(0,0);main.focus({preventScroll:true});
+}
+function cards(mode){
+ const text={path:'开始专项',practice:'选择训练',method:'学习方法'};
+ return `<div class="grid">${keys.map(k=>`<button class="card" data-go="${mode}:${k}">${icon(k)}<h3>${titles[k]}</h3><span class="muted">${mode==='method'?packs[k].skill:packs[k].problem}</span><span class="end">${text[mode]} →</span></button>`).join('')}</div>`;
+}
+function daily(){
+ const d=dailySpec(),done=records.some(a=>a.p==='daily'&&a.seed===d.seed);
+ return `<div class="strip spread"><div><b>每日挑战　${question(d).name}</b><br><small>${day()} · ${titles[d.k]} · 进阶 · ${done?'已完成，再做会标为重复题':'每天一道，各设备按本地日期出题'}</small></div>${button(done?'再试一次':'挑战今日题','daily:all')}</div>`;
+}
+function home(){
+ page(`<section class="hero"><div><div class="kicker">思维实验室　/　个人自测与练习</div><h1>资料都给你，<br>你会怎么解决？</h1><p class="lead">从日常选择、计划和数据判断中，找出容易出错的步骤。学一个方法，再换一道题试试。</p>${actions(button('开始综合测评　→','survey:all','primary'),button('选一项练习','jump'))}<p class="fine" style="margin-top:12px">6 道题 · 不限时 · 免注册 · 可离线</p></div>
+ <aside class="demo"><div class="spread"><span class="kicker">热身题　/　不计入记录</span>${badge('任务规划')}</div><h2>两组人同时准备一场展览</h2><p>挂画要 30 分钟，布展台要 20 分钟。两组都结束后，还要一起验收 10 分钟。</p>
+ <div class="lines" aria-hidden="true"><b>甲组</b><div class="track"><span class="a">挂画 30</span><span class="c">验收 10</span></div><b>乙组</b><div class="track"><span class="b">展台 20</span></div></div>
+ <b>如果布展台快了 8 分钟，最早多久完成？</b><div class="row" style="margin-top:12px">${[32,40,52].map(n=>button(n+' 分钟','warm:'+n)).join('')}</div><div id="warm" aria-live="polite"></div></aside></section>
+ <div class="spread" id="paths" tabindex="-1"><h2>从一个熟悉的困扰开始</h2><small>每项含初测、方法示范、练习和复测</small></div>${cards('path')}${daily()}`);
+}
+function method(k){
+ const p=packs[k];
+ return `<div class="panel">${icon(k)}<div class="kicker">${titles[k]}　/　方法卡</div><h2>${p.skill}</h2>${list(p.lesson)}<div class="result"><b>看一个例子</b><p>${p.example}</p></div><h3>再学一点</h3><p>${p.study}</p><h3>带到生活里</h3><p>${p.field}</p></div>`;
+}
+function setup(mode,k){
+ const survey=mode==='survey',path=mode==='path',free=mode==='practice',dailyMode=mode==='daily';
+ const info=survey?'三项各做两题。先独立完成，最后一起看解法和优先练习建议。':path?'规则确认 → 2 道独立初测 → 学方法 → 2 道带提示练习 → 2 道无提示复测。':free?'自由选题，遇到困难可以查看提示。练习和独立测评分开记录。':dailyMode?'每天一道固定的进阶题。答完就能看到解法。':'在两个场景里独立完成。尽量选择与初测相同的难度，便于比较。';
+ page(col(`<div class="kicker">${modes[mode]}　/　开始前</div><h1>${survey?'看看自己在哪一步容易出错':titles[dailyMode?dailySpec().k:k]}</h1><p>${info}</p><div class="panel"><h3>可以随时查看题面资料、用纸笔和计算器</h3><p>想了解自己的独立表现，请自己作答。时间只作参考。选项题支持键盘操作。</p>
+ ${survey?keys.map(x=>`<p><b>${titles[x]}</b>　${packs[x].intro}</p>`).join(''):`<p>${packs[dailyMode?dailySpec().k:k].intro}</p>`}
+ ${dailyMode?'':`<label>难度　<select id="level">${levels.slice(1).map((t,i)=>`<option value="${i+1}" ${level===i+1?'selected':''}>${t}</option>`).join('')}</select></label><p class="fine">难度越高，需要同时考虑的条件、依赖或比较因素越多。不同专项之间不能直接比较。</p>`}
+ ${free?`<label>场景　<select id="variant"><option value="-1">随机场景</option>${Array.from({length:8},(_,v)=>`<option value="${v}">${packs[k].make(123,1,v).name}</option>`).join('')}</select></label>`:''}
+ ${actions(button('开始作答','begin:'+mode+':'+k,'primary'),button('返回首页','home'))}</div><p class="fine">每次提交后保存单题记录。刷新或离开会结束本轮，已提交记录仍可查看。样题用于自我练习，不能据此判断智力或职业适合度。</p>`),free?'train':'home');
+}
+function begin(mode,k){
+ level=Number($('#level')?.value||2);
+ let v=Number($('#variant')?.value??0);if(v<0)v=seed()%8;
+ run={mode,items:sequence(mode,k,level,seed(),v),i:0,answers:[],rules:new Set(),taught:false,group:Date.now()+'-'+seed(),feedback:false};
+ draft=null;step();
+}
+function frame(title,h){
+ const a=run.items[run.i];
+ page(col(`<div class="spread"><span class="kicker">${modes[run.mode]}　/　${titles[a.k]}　/　${levels[a.l]}</span>${button('结束本轮','home','link')}</div>
+ <progress aria-label="已提交题数" max="${run.items.length}" value="${run.answers.length}"></progress><h1>${title}</h1>${h}`),run.mode==='practice'?'train':'home');
+}
+function opt(name,i,label,check=false,selected=false){
+ return `<label class="opt"><input type="${check?'checkbox':'radio'}" name="${name}" value="${i}" ${selected?'checked':''} ${check?'':'required'}><span>${label}</span></label>`;
+}
+function reference(k){
+ const notes={
+  choice:'“最多”和“不超过”都包含写出的上限。每单固定费只收一次。按件报价时，总费用等于实际数量乘单价，再加每单固定费。题目未列出的条件视为相同。',
+  planning:'每项工作都有独立人员和设备。没有前置条件的工作能同时开始。有多个前置条件时，必须等它们全部完成。缩短某项工作只改变它本身的耗时。',
+  evidence:'一类任务的总用时等于数量乘该类平均用时。总体平均用时等于各类总用时之和除以总数量。单变量对照要求目标条件不同，其余列出的设置相同。'
+ };
+ return '<details><summary>随时查阅基础知识 · 不影响计分</summary><p>'+notes[k]+'</p></details>';
+}
+function step(){
+ if(run.i>=run.items.length){const arr=run.answers;run=null;route='history';return showReport(arr)}
+ const a=run.items[run.i],p=packs[a.k],q=question(a);
+ if(!run.rules.has(a.k)&&['survey','path'].includes(run.mode)){
+  const t=p.rule;
+  return frame('先确认一条基础规则',`<div class="panel"><p class="muted">这一步不计分。读懂规则后再进入正式题目。</p><form id="rule"><fieldset><legend>${t.ask}</legend>${t.options.map((x,i)=>opt('pick',i,x)).join('')}</fieldset><div id="rulemsg" aria-live="polite"></div><button class="primary">核对规则</button></form></div>`);
+ }
+ if(a.p==='train'&&!run.taught){
+  return frame('看看刚才的两道题',`<p>初测完整答对 ${count(run.answers)} 题。展开题目可核对你的选择与解法。</p>${run.answers.map(review).join('')}${method(a.k)}${actions(button('用这个方法练两题 →','taught','primary'))}`);
+ }
+ if(!draft){draft={help:false};clock=Date.now()}
+ const canHint=['train','free'].includes(a.p);
+ frame(q.name,`<p>${badge(phases[a.p])}　${run.i+1} / ${run.items.length}</p><div class="panel"><p>${q.brief}</p>${table(q.cols,q.rows)}${reference(a.k)}
+ <form id="answer">${q.feasible?`<fieldset><legend>① 勾选所有满足硬性要求的方案（多选）</legend><div class="row">${q.options.map((o,i)=>opt('set',i,o.label,true)).join('')}</div></fieldset>`:''}
+ <fieldset><legend>${q.feasible?'② ':''}${q.ask}</legend>${q.options.map((o,i)=>opt('pick',i,o.label)).join('')}</fieldset>
+ <label class="opt"><input type="checkbox" name="sure">我对这次回答有把握（选填，便于复盘）</label>
+ ${canHint?`<details id="hint"><summary>查看提示（会标记为使用过帮助）</summary><p>${q.hint}</p></details>`:''}
+ <p id="warning" class="bad" role="alert"></p><button class="primary">提交本题</button></form></div><p class="fine">${q.feasible?'可行集合和最终选择均正确才算完整答对。':''}${['base','post'].includes(a.p)?'本组全部答完后一起看解法。':'提交后可查看解法。'}</p>`);
+ if($('#hint'))$('#hint').ontoggle=()=>{if(draft&&$('#hint')?.open)draft.help=true};
+}
+
+function advance(){run.i++;run.feedback=false;draft=null;step()}
+function submit(form){
+ const data=new FormData(form),pick=Number(data.get('pick')),spec=run.items[run.i],q=question(spec);
+ if(form.id==='rule'){
+  const t=packs[spec.k].rule,ok=pick===t.correct;
+  $('#rulemsg').innerHTML=`<div class="${ok?'result':'note'}">${ok?'理解正确。':'再看一次规则。'}${t.explain}</div>`;
+  if(ok){form.querySelector('fieldset').disabled=true;form.querySelector('button').remove();form.insertAdjacentHTML('beforeend',button('进入本组题目 →','understood','primary'))}
+  return;
+ }
+ if(run.feedback||!data.has('pick'))return;
+ const set=data.getAll('set').map(Number);
+ if(q.feasible&&!set.length){$('#warning').textContent='请先勾选你认为可行的方案。';return}
+ const at=Date.now(),a=checked({...spec,mode:run.mode,group:run.group,pick,set,at,sec:Math.max(0,Math.round((at-clock)/1000)),help:draft.help||!!$('#hint')?.open,sure:data.has('sure')});
+ records.push(a);run.answers.push(a);persist();
+ if(a.p==='train'){
+  run.feedback=true;
+  frame(grade(a).ok?'这题答对了':'看看哪里可以调整',review(a,0,true)+actions(button(run.i===3?'开始无提示复测 →':'继续练习 →','advance','primary')));
+ }else advance();
+}
+function review(a,i,open=false){
+ const {q,ok,choiceOK,filterOK}=grade(a),names=ids=>ids.map(j=>q.options[j].label).join('、')||'无';
+ const result=ok?'答对':choiceOK?'最终选择正确，筛选有误':'待复盘';
+ const earlier=records.some(b=>b.at<a.at&&b.k===a.k&&b.l===a.l&&b.v===a.v&&b.seed===a.seed);
+ const diff=q.feasible?`<p>你勾选了 ${names(a.set)}。完整可行集合为 ${names(q.feasible)}。</p>${filterOK?'':`<p class="bad">漏选 ${names(q.feasible.filter(j=>!a.set.includes(j)))}　·　误选 ${names(a.set.filter(j=>!q.feasible.includes(j)))}</p>`}`:'';
+ return `<details ${open?'open':''}><summary><span class="${ok?'good':'bad'}">${result}</span>　${q.name}　<small>${phases[a.p]}${a.help?' · 用过提示':''}${earlier?' · 重复题':''}</small></summary>
+ <p class="fine">${time(a)} · ${levels[a.l]} · 页面停留 ${a.sec} 秒${a.sure?' · 作答时有把握':''}</p><p>${q.brief}</p>${table(q.cols,q.rows)}<b>${q.ask}</b>${diff}
+ <p>你的选择为「${q.options[a.pick].label}」。${q.options[a.pick].why}</p>
+ <div class="result"><b>参考答案　${q.options[q.correct].label}</b><p>${q.explain}</p></div><p><b>练习建议　</b>${!filterOK?'先给每个被排除的方案标出一条违反的条件，再回头检查边界值。':q.tip}</p>
+ <details><summary>逐个比较选项</summary>${list(q.options.map(o=>`<b>${o.label}</b>　${o.why}`))}</details></details>`;
+}
+function advice(arr,k){
+ const independent=arr.filter(a=>a.p==='post'),sample=independent.length?independent:arr;
+ const misses=sample.filter(a=>!grade(a).ok),p=packs[k];
+ if(!misses.length)return `<p>这组${independent.length?'复测':''}题全部答对。可以隔天再做一次，或在现实中试用这个方法。</p><p>${p.field}</p>`;
+ const a=misses.find(a=>a.sure)||misses[0],{q,filterOK,choiceOK}=grade(a);
+ let focus=q.focus,tip=q.tip;
+ if(!filterOK){focus='核对可行方案';tip='画一张候选方案与限制条件的对照表。每个被排除的方案都写一条具体原因，检查刚好达到边界的选项。'}
+ return `<p><b>建议先练「${focus}」</b></p><p>在「${q.name}」中，${!filterOK?(choiceOK?'你选对了最终方案，但可行集合有出入。':'你标出的可行集合与题面要求有出入。'):`你选了「${q.options[a.pick].label}」。${q.options[a.pick].why}`}${a.sure?'你当时勾选了有把握，值得优先回看。':''}</p><p>${tip}</p>`;
+}
+function priorities(arr){
+ if(arr[0].mode!=='survey'||arr.length<6)return '';
+ const ranked=keys.map(k=>{
+  const misses=arr.filter(a=>a.k===k&&!grade(a).ok);
+  return {k,n:misses.length,sure:misses.filter(a=>a.sure).length};
+ }).sort((a,b)=>b.n-a.n||b.sure-a.sure);
+ const first=ranked[0];
+ if(!first.n)return '<div class="result"><b>本轮六题全部答对</b><p>当前没有明显需要优先练习的题型。可以提高难度，或换一天独立复测。</p></div>';
+ const tied=ranked.filter(x=>x.n===first.n&&x.sure===first.sure);
+ return '<div class="result"><b>接下来，先练一项</b><p>'+tied.map(x=>titles[x.k]).join('、')+'各有 '+first.n+' 道没有完整答对，其中有把握的错题为 '+first.sure+' 道。按本轮错题数优先安排，同分时先看有把握的错题。'+(tied.length>1?'这几项并列，选最贴近日常需要的一项。':'')+'</p>'+actions(...tied.map(x=>button('练习'+titles[x.k],'path:'+x.k,'primary')))+'</div>';
+}
+function showReport(arr){
+ if(!arr.length)return home();
+ const head=arr[0],high=arr.filter(a=>a.sure&&!grade(a).ok).length;
+ const groups=keys.filter(k=>arr.some(a=>a.k===k)).map(k=>{
+  const items=arr.filter(a=>a.k===k),p=packs[k];
+  const scores=Object.keys(phases).map(phase=>{
+   const set=items.filter(a=>a.p===phase);
+   return set.length?metric(phases[phase]+'答对',count(set)):'';
+  }).join('');
+  return `<section class="panel"><div class="spread"><h2>${titles[k]}</h2>${badge(levels[items[0].l])}</div><div class="metrics">${scores}</div>
+   ${k==='choice'?`<p class="muted">本组共 ${items.length} 题，其中可行集合正确 ${items.filter(a=>grade(a).filterOK).length} 题，最终选择正确 ${items.filter(a=>grade(a).choiceOK).length} 题。</p>`:''}
+   <div class="result">${advice(items,k)}</div><h3>逐题核对</h3>${items.map((a,i)=>review(a,i,arr.length===1)).join('')}
+   <div class="note"><b>可以学什么　·　${p.skill}</b><p>${p.study}</p></div>
+   ${actions(button('看方法和例子','method:'+k,'primary'),button(head.mode==='survey'?'进入专项学习':'继续练习',head.mode==='survey'?'path:'+k:'practice:'+k),button('换题复测','retest:'+k))}</section>`;
+ }).join('');
+ page(col(`<div class="kicker">${modes[head.mode]}　/　${time(head)}</div><h1>本轮复盘</h1>
+ <p>共提交 ${arr.length} 题，${arr.filter(a=>a.help).length} 题查看过提示。${high?`其中 ${high} 题有把握但没有完整答对，可以先看这些题。`:''}</p>
+ <p class="muted">初测和复测分别计数。题量较少，题目也有差异，一次变化不能说明能力已经改变。建议隔天在同一难度下再试。</p>${priorities(arr)}${groups}
+ ${actions(button('保存或打印报告','print'),button('查看全部记录','history'),button('返回首页','home'))}`),'history');
+}
+function showHistory(){
+ const grouped=new Map();
+ for(const a of records){if(!grouped.has(a.group))grouped.set(a.group,[]);grouped.get(a.group).push(a)}
+ const l=level;
+ function key(a){return [a.k,a.l,a.seed,a.v].join('/')}
+ const seen=new Set(),seenBefore=new Set();
+ for(const a of records){const id=key(a);if(seen.has(id))seenBefore.add(a);seen.add(id)}
+ const summary=keys.map(k=>{
+  const rows=records.filter(a=>a.k===k&&a.l===l&&!a.help&&['base','post'].includes(a.p));
+  const eligible=rows.filter(a=>!seenBefore.has(a));
+  const phasesFor=p=>eligible.filter(a=>a.p===p);
+  return [titles[k],...['base','post'].map(p=>phasesFor(p).length?count(phasesFor(p)):'—'),eligible.filter(a=>a.sure&&!grade(a).ok).length];
+ });
+ const changes=keys.map(k=>{
+  const points=[];
+  for(const arr of grouped.values())for(const phase of ['base','post']){
+   const slice=arr.filter(a=>a.k===k&&a.l===l&&a.p===phase&&!a.help&&!seenBefore.has(a));
+   if(slice.length===2)points.push([time(slice[0]),phases[phase],count(slice)]);
+  }
+  return points.length?'<details><summary>'+titles[k]+' · '+points.length+' 组</summary>'+table(['日期','阶段','答对 / 提交'],points.slice(-10).reverse())+'</details>':'';
+ }).join('');
+ const sessions=[...grouped].reverse().map(([id,arr])=>{
+  const a=arr[0],end=arr.at(-1);
+  return `<div class="strip spread"><div><b>${modes[a.mode]} · ${a.mode==='survey'?'三项':titles[a.k]} · ${levels[a.l]}</b><br><small>${time(end)}　已提交 ${arr.length} 题</small></div>${button('看报告','report:'+id)}</div>`;
+ }).join('');
+ page(col(`<div class="kicker">个人记录　/　当前浏览器</div><h1>我的练习记录</h1><p>只在相同难度、相同专项内比较。换设备或从在线版切到离线版时，用备份迁移记录。</p>
+ <div class="panel"><div class="spread"><h2>独立完成情况</h2><select aria-label="查看难度" id="historyLevel">${levels.slice(1).map((t,i)=>`<option value="${i+1}" ${level===i+1?'selected':''}>${t}</option>`).join('')}</select></div>${table(['专项','初测答对 / 提交','复测答对 / 提交','有把握但答错'],summary)}<p class="fine">仅统计初测和复测中首次见到的题。练习、挑战和完全相同的重复题仍可在下方逐轮回看。横线表示暂无记录。</p></div>
+ ${changes?'<div class="panel"><h2>同难度的历次表现</h2><p class="fine">每项最近十组，按时间倒序。只列两题均独立提交的完整组。</p>'+changes+'</div>':''}
+ ${actions(button('导出 JSON 备份','export','primary'),button('合并导入','import'),button('清空此处记录','clear','danger'))}
+ <h2 style="margin-top:30px">每轮报告</h2>${sessions||'<p class="empty">还没有记录。完成一道题后，就可以在这里查看。</p>'}`));
+}
+function navigate(cmd){
+ const [op,k,x]=cmd.split(':');
+ if(op==='warm'){const n=Number(k);$('#warm').innerHTML=`<p style="margin-top:12px"><b>${n===40?'答对了。':'再看两组的结束时间。'}</b>展台在第 12 分钟完成，仍要等挂画到第 30 分钟。加上验收，还是 40 分钟。</p>`;return}
+ if(op==='jump'){$('#paths').focus();$('#paths').scrollIntoView();return}
+ if(op==='begin')return begin(k,x);
+ if(op==='advance')return advance();
+ if(op==='taught'){run.taught=true;return step()}
+ if(op==='understood'){run.rules.add(run.items[run.i].k);return step()}
+ if(run&&!confirm('结束本轮并离开？已提交的题目可在「我的记录」中回看。'))return;
+ run=null;draft=null;
+ if(Object.hasOwn(modes,op))return setup(op,k);
+ if(op==='report'){const arr=records.filter(a=>a.group===k);if(arr.length)level=arr[0].l;return showReport(arr)}
+ if(op==='print'){
+  const closed=[...document.querySelectorAll('main details:not([open])')];closed.forEach(d=>d.open=true);
+  window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false),{once:true});window.print();return;
+ }
+ if(op==='export'){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(backup(),null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='ThinkLab-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);return;
+ }
+ if(op==='import')return $('#upload').click();
+ if(op==='clear'){
+  if(confirm('清空当前浏览器中本应用的全部练习记录？此操作无法撤销，建议先导出备份。')){
+   records=[];protectedCopy=false;persist();notice=saved?'已清空。':'未能更新本地存储，请检查浏览器设置。';showHistory()
+  }return;
+ }
+ route=op;
+ if(op==='home')return home();
+ if(op==='history')return showHistory();
+ if(op==='train')return page(`<div class="kicker">按需练习</div><h1>今天想练什么？</h1><p>选一个场景，只做一道。遇到困难可展开提示，系统会单独标记。</p>${cards('practice')}${daily()}<h2>隔一段时间，再独立做两题</h2><p>选与初测相同的难度，看看能否在另一个场景里用上学过的方法。</p>${actions(...keys.map(t=>button(titles[t]+'复测','retest:'+t)))}`);
+ if(op==='library')return page(`<div class="kicker">可带走的方法</div><h1>思维方法库</h1><p>每张方法卡都有操作步骤、一个例子和可以在生活中尝试的练习。</p>${cards('method')}`);
+ if(op==='method')return page(col(method(k)+actions(button('做一道练习','practice:'+k,'primary'),button('完整专项学习','path:'+k),button('返回方法库','library'))),'library');
+ if(op==='about')return page(col(`<h1>评分、数据与使用边界</h1><div class="panel"><h3>解题所需的条件都在题面里</h3><p>可回看资料、打草稿和用计算器。规则确认只用于熟悉题意。综合测评和专项初测各题独立作答，练习允许提示，复测换场景。不同场景的难度尚未经过人群校准。</p><h3>分数如何计算</h3><p>每题由题目规则算出参考解。决策题需要同时选对可行集合与最优项。其他题比较所选答案。报告中的建议取自具体错题，优先复盘有把握但答错的题。用时包含离开页面的时间，不参与评分。</p><p>题型重复会带来熟悉效应。报告仅描述这些题的表现，不提供智商、排名、职业预测或心理诊断。这里的题目和方法卡为自学示例。</p><h3>记录由你保管</h3><p>应用不设账户、统计脚本或答题上传接口。网站托管方仍可收到一般访问请求。答题记录保存在当前浏览器的本地存储，包含题目参数、选择、用时、时间戳、把握和提示使用情况。共享电脑的其他使用者也可能看到。</p><p>清除站点数据、隐私窗口关闭或移动离线文件可能使记录不可用。请定期导出 JSON。备份是可读的明文，导入会合并并去重。下载的程序本身不带个人答案。</p><h3>离线使用</h3><p>在线时点顶部“离线版”，保存后双击 HTML 即可。支持安装的浏览器也可以从菜单安装或添加到主屏幕。首次访问须先加载完成。各入口的记录可能分开保存。</p></div>${actions(button('管理记录','history'),button('返回首页','home'))}`));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)navigate(b.dataset.go)});
+document.addEventListener('submit',e=>{e.preventDefault();if(run)submit(e.target)});
+document.addEventListener('change',e=>{if(e.target.id==='historyLevel'){level=Number(e.target.value);showHistory()}});
+$('#upload').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>10*1024*1024)throw Error('size');
+  const n=records.length;records=mergeRecords(records,JSON.parse(await file.text()));persist();
+  notice=`已合并，新增 ${records.length-n} 条。`+(saved?'':'当前无法持久保存，请导出备份。');
+ }catch{notice='未能导入，原记录未变。请使用本版本导出的完整 JSON 文件，最多 10 MB、15000 条。'}
+ e.target.value='';route='history';showHistory();
+};
+home();
+</script>
+</body></html>
