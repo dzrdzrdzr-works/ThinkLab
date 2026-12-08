@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ThinkLab 思维实验室",
+  "name": "ThinkLab · 博弈论策略实验室",
   "short_name": "ThinkLab",
-  "description": "通过日常问题练习决策、规划和证据判断，记录自己的学习过程。",
+  "description": "互动推演囚徒困境、纳什均衡、混合策略等博弈论实验。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",

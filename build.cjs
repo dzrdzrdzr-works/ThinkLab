@@ -20,10 +20,8 @@ if (/^https?:$/.test(location.protocol)) {
   }
 }
 </script>`;
-const sources = ['core','choice','planning','evidence','logic','risk','search','checkpoints','lessons','journal','ui','learn','reports','share','app'];
-const strategy = 'const showStrategy = (()=>{\n' +
+const scripts = "(() => {\n'use strict';\n" +
   text('game-theory.mjs').replace(/^export /gm,'')+'\n;\n'+text('game-theory-ui.js')+'\n})();';
-const scripts = [strategy,...sources.map(name => text(name + '.js'))].join('\n;\n');
 if (/<\/script\b/i.test(scripts)) throw Error('Escape inline closing script tags before bundling');
 const slots = new Map([['<!--PWA-->',pwa], ['/*STYLE*/',text('style.css')+'\n'+text('experience.css')], ['/*SCRIPTS*/',scripts]]);
 const html = text('shell.html').replace(/<!--PWA-->|\/\*(?:STYLE|SCRIPTS)\*\//g, key => {
@@ -37,7 +35,7 @@ const lab = text('game-theory.html');
 const assets = {
   'game-theory/index.html':lab,
   'game-theory/manifest.webmanifest':JSON.stringify({
-    id:'./index.html',name:'ThinkLab · 策略实验室',short_name:'策略实验室',start_url:'../index.html#strategy',scope:'../',
+    id:'./index.html',name:'ThinkLab · 博弈论策略实验室',short_name:'策略实验室',start_url:'../index.html#strategy',scope:'../',
     display:'standalone',background_color:'#f6f4e9',theme_color:'#13362d',
     icons:[{src:'../icon-192.png',sizes:'192x192',type:'image/png'},{src:'../icon-512.png',sizes:'512x512',type:'image/png'}]
   },null,2)+'\n',

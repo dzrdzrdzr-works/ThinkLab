@@ -1,10 +1,9 @@
 'use strict';
 const scopeURL = new URL(self.registration.scope);
 const prefix = 'thinklab:' + encodeURIComponent(scopeURL.pathname) + ':';
-const cacheName = prefix + 'fbaf96c99c6d7bfc';
+const cacheName = prefix + '8d6200604b3628b3';
 const names = ["game-theory/index.html","game-theory/manifest.webmanifest","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const urls = names.map(name => new URL(name, scopeURL).href);
-const home = new URL('index.html', scopeURL).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -25,7 +24,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   url.search = '';
   url.hash = '';
-  const key = url.href === scopeURL.href ? home : url.href;
+  const key = url.pathname.endsWith('/') ? new URL('index.html', url).href : url.href;
   if (!urls.includes(key)) return;
   event.respondWith((async () => {
     // Prefer fresh files on each visit. A new worker replaces the complete offline set.

@@ -4,7 +4,6 @@ const prefix = 'thinklab:' + encodeURIComponent(scopeURL.pathname) + ':';
 const cacheName = prefix + '__VERSION__';
 const names = /*ASSETS*/[];
 const urls = names.map(name => new URL(name, scopeURL).href);
-const home = new URL('index.html', scopeURL).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -25,7 +24,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   url.search = '';
   url.hash = '';
-  const key = url.href === scopeURL.href ? home : url.href;
+  const key = url.pathname.endsWith('/') ? new URL('index.html', url).href : url.href;
   if (!urls.includes(key)) return;
   event.respondWith((async () => {
     // Prefer fresh files on each visit. A new worker replaces the complete offline set.
