@@ -30,10 +30,15 @@ const concepts={
 };
 const routeTabs=[['home','首页'],['strategy','博弈实验'],['concepts','概念手册'],['history','实验记录']];
 const icon=id=>'<span class="symbol '+id+'"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[id]+'"/></svg></span>';
-function table(cols,rows,label){
+function table(cols,rows,label,decorate=()=>({})){
  return '<div class="table" tabindex="0" role="region" aria-label="'+esc(label)+'"><table><thead><tr>'+
   cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
-  rows.map(([row,...values])=>'<tr><th scope="row">'+esc(row)+'</th>'+values.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+
+  rows.map(([row,...values],i)=>'<tr><th scope="row">'+esc(row)+'</th>'+values.map((c,j)=>{
+   const {changed,tag,tone}=decorate(i,j,c);
+   return '<td'+(changed?' data-changed="true" aria-label="'+esc(c+'，收益变动'+(tag?'，'+tag:''))+'"':'')+
+    (tone?' data-equilibrium="'+tone+'"':'')+'>'+esc(c)+
+    (tag?'<span class="cell-tag">'+tag+'</span>':'')+'</td>';
+  }).join('')+'</tr>').join('')+
   '</tbody></table></div>';
 }
 function page(html,active='home'){
@@ -87,13 +92,13 @@ const demoSpec={seed:2,value:0},demoRound=experiment(labIndex.get('dilemma'),dem
 function home(){
  const daily=dailySpec();
  page('<section class="hero"><div><div class="kicker">博弈论　 /　 策略实验室</div><h1>对手也会算，<br>你会怎么选？</h1>'+
-  '<p class="lead">同一个选择，遇到不同的对手动作，结果可能不一样。先做决定，再改一个条件，看看策略什么时候会变。</p>'+
-  actions(button('开始博弈实验 →','intro','primary'),button('看概念手册','concepts'))+
+  '<p class="lead">先选策略，再改一条规则，看看双方的选择会不会变。</p>'+
+  actions(button('试一局囚徒困境 →','intro','primary'),button('看概念手册','concepts'))+
   '<p class="fine hero-fine">'+labs.length+' 个实验 · 可反复试验 · 支持离线</p></div>'+
-  '<aside class="demo"><div class="spread"><span class="kicker">先试一道　 /　 不计入记录</span>'+badge('囚徒困境')+
-  '</div><h2>两个人合作更好，为什么会背弃？</h2><p>你和对方同时选。每格的两个数字依次是你、对方的得分，分数越高越好。</p>'+
+  '<aside class="demo"><div class="spread"><span class="kicker">热身 · 不计入记录</span>'+badge('囚徒困境')+
+  '</div><h2>对方合作，你怎么选？</h2><p>只看自己的分。每格是（你的分，对方的分）。</p>'+
   table(demoRound.table[0],demoRound.table.slice(1),'囚徒困境收益矩阵，先你的分，再对方的分')+
-  '<b>如果对方选合作，只看自己的分，你会怎么选？</b><div class="row demo-actions">'+
+  '<div class="row demo-actions">'+
   demoRound.table[0].slice(1).map((label,i)=>'<button type="button" data-warm="'+i+'" aria-pressed="false">'+esc(label)+'</button>').join('')+
   '</div><div id="warm" aria-live="polite"></div></aside></section>'+
   '<div class="spread"><h2>想试哪种博弈？</h2><small>读规则 → 选策略 → 改一个条件再试</small></div>'+
@@ -108,11 +113,11 @@ function home(){
   '<div><b>03　只改一个条件再试</b><p>把成本、对手概率或未来权重往另一边调，找出策略发生变化的临界点。</p></div></div></section>');
 }
 function warm(i){
- const best=demo[1][0][0],cooperate=demo[0][0][0],equilibrium=demo[1][1];
+ const best=demo[1][0][0],cooperate=demo[0][0][0];
  main.querySelectorAll('[data-warm]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
  $('#warm').innerHTML='<p><b>'+(i===1?'只看自己的分，不合作更高。':'如果只看自己的分，还有一个更高的选项。')+
-  '</b> 对方合作时，你不合作得 '+best+' 分，合作得 '+cooperate+' 分。双方都这么算，最后各拿 '+equilibrium[0]+
-  ' 分，反而低于双方合作的 '+cooperate+' 分。</p>'+button('改一条规则再试 →','intro','link');
+  '</b> 对方合作时，你不合作得 '+best+' 分，合作得 '+cooperate+' 分。如果换成对方来选呢？</p>'+
+  button('换到对方视角 →','intro-from-demo','link');
 }
 
 const rounds=new Map();
@@ -122,32 +127,73 @@ function newRound(lab,spec){
  rounds.set(lab.id,attempt);
  return attempt;
 }
+function compareCells(q,baseline,reveal){
+ const has=(round,i,j)=>round?.equilibria?.some(([r,c])=>i===r&&j===c);
+ return (i,j,value)=>{
+  const before=baseline?.table?.[i+1]?.[j+1];
+  const changed=before!==undefined&&value!==before;
+  if(!reveal||!q.equilibria)return {changed};
+  if(has(q,i,j)){
+   const isNew=baseline?.equilibria&&!has(baseline,i,j);
+   return {changed,tag:isNew?'新增均衡':'均衡',tone:isNew?'new':'stable'};
+  }
+  return has(baseline,i,j)?{changed,tag:'不再是均衡',tone:'lost'}:{changed};
+ };
+}
+function guideText(round,step){
+ const keep=round.matrix[0][0][step];
+ const change=step===0?round.matrix[1][0][0]:round.matrix[0][1][1];
+ return (step===0?'你':'对方')+'继续合作得 '+keep+' 分，改成不合作得 '+change+' 分。'+
+  (change>keep?'按题设，改选能多拿分。':change===keep?'两边一样，改选也不会多拿分。':'按题设，继续合作更划算。');
+}
 function showStrategy(lab){
  activeLab=lab.id;
  const index=labIndex.get(lab.id),attempt=rounds.get(lab.id)||newRound(lab,lab.id==='dilemma'?demoSpec:undefined);
- page('<div class="workhead"><div class="spread"><span class="kicker">博弈实验　/　'+esc(lab.concept)+'</span>'+
+ const guided=attempt.guide!==undefined;
+ page('<div class="workhead'+(guided?' guided-head':'')+'"><div class="spread"><span class="kicker">博弈实验　/　'+esc(lab.concept)+'</span>'+
    button('全部实验','home','link')+'</div><h1>'+esc(lab.title)+'</h1><p>'+esc(lab.skill)+'</p></div>'+
-  '<div class="workspace"><section class="panel material"><div class="spread"><h2>博弈规则</h2>'+badge(lab.concept)+'</div>'+
-  '<label for="strategy-topic">选择实验</label> <select id="strategy-topic">'+labs.map(l=>
-   '<option value="'+l.id+'" '+(l.id===lab.id?'selected':'')+'>'+esc(l.concept)+'</option>').join('')+'</select>'+
-  '<div id="strategy-material"></div><div class="parameter"><div class="spread"><label for="parameter">'+esc(lab.param)+'</label>'+
+  '<div class="workspace'+(guided?' guided-workspace':'')+'"><section class="panel material"><div class="spread material-heading"><h2>博弈规则</h2>'+badge(lab.concept)+'</div>'+
+  '<div class="lab-picker"><label for="strategy-topic">选择实验</label> <select id="strategy-topic">'+labs.map(l=>
+   '<option value="'+l.id+'" '+(l.id===lab.id?'selected':'')+'>'+esc(l.concept)+'</option>').join('')+'</select></div>'+
+  '<div id="strategy-material"></div><p class="fine" id="matrix-status" role="status" hidden></p><div class="parameter"><div class="spread"><label for="parameter">'+esc(lab.param)+'</label>'+
   '<output for="parameter" id="value"></output></div><input type="range" id="parameter" min="'+lab.min+'" max="'+lab.max+'" value="'+attempt.round.value+'">'+
   '<small>拖动滑块只改这一项，其余条件保持不变。</small></div><p class="fine" id="seed"></p></section>'+
-  '<section class="panel strategy-panel"><form id="strategy-answer"><div class="spread"><b>你的策略</b><span class="fine" id="stat"></span></div>'+
-  '<fieldset id="strategy-choices"></fieldset><button class="primary" type="submit">提交策略 →</button></form>'+
+  '<section class="panel strategy-panel"><div id="guided-steps" hidden></div><form id="strategy-answer"><div class="spread"><b>你的判断</b><span class="fine" id="stat"></span></div>'+
+  '<fieldset id="strategy-choices" tabindex="-1"></fieldset><button class="primary" type="submit">提交判断 →</button></form>'+
   '<div id="result" class="result" hidden tabindex="-1"><b id="verdict" role="status"></b>'+
-  '<p><strong>推荐策略</strong> <span id="strategy"></span></p><p id="outcome"></p>'+
+  '<p><strong id="feedback-label">推荐策略</strong> <span id="strategy"></span></p><p id="outcome"></p>'+
+  '<div class="row feedback-actions"><button type="button" class="link" id="show-matrix">看矩阵标注</button>'+
+  '<button type="button" class="link" id="tune">调一条规则，再试 →</button></div>'+
   '<details class="reference" id="theory"><summary>详尽解答 · 看每一步怎么算</summary><ol id="steps"></ol></details></div>'+
   actions('<button id="new" type="button">换一组条件</button>','<button id="retry" type="button">同条件重试</button>')+
   '<p class="fine strategy-fine">这些是按题设推演的模拟，不是对现实对手的预测。</p></section></div>','strategy');
  const form=$('#strategy-answer');
  const redraw=()=>{
   const q=attempt.round,submitted=attempt.pick!==null;
+  const training=guided&&attempt.guide<2,decorate=compareCells(q,attempt.baseline,submitted);
+  $('.workspace').dataset.guiding=String(training);
   $('#value').textContent=q.value+' '+lab.unit;
   $('#parameter').setAttribute('aria-valuetext',q.value+' '+lab.unit);
   $('#seed').textContent='本轮编号：'+attempt.seed;
-  $('#strategy-material').innerHTML='<p>'+esc(q.setting)+'</p>'+(q.table?table(q.table[0],q.table.slice(1),'本局收益表'):'');
-  $('#strategy-choices').innerHTML='<legend>'+esc(q.prompt)+'</legend>'+q.options.map((label,i)=>
+  const setting=guided?'两人同时选合作或不合作。每格依次是（你的分，对方的分）。':q.setting;
+  $('#strategy-material').innerHTML='<p>'+esc(setting)+'</p>'+(q.table?table(q.table[0],q.table.slice(1),'本局收益表',decorate):'');
+  const changed=$('#strategy-material').querySelectorAll('[data-changed]').length;
+  const matrixStatus=$('#matrix-status');
+  matrixStatus.textContent=[changed?'浅金色标出 '+changed+' 个收益变动的格子。':'',submitted&&q.equilibria?'带标签的格子标出均衡及其变化。':''].filter(Boolean).join(' ');
+  matrixStatus.hidden=!matrixStatus.textContent;
+  const guide=$('#guided-steps');
+  form.hidden=training;
+  guide.hidden=!training;
+  if(training){
+   guide.innerHTML='<p class="kicker">先判断单方面改选　'+(attempt.guide+1)+' / 2</p>'+
+    '<h2 id="guide-prompt" tabindex="-1">'+(attempt.guide===0?'对方继续合作，你会改成不合作吗？':'你继续合作，对方会改成不合作吗？')+'</h2>'+
+    '<div class="row guided-options"><button type="button" data-guide-pick="1" aria-pressed="'+(attempt.guidePick===1)+'">会改</button>'+
+    '<button type="button" data-guide-pick="0" aria-pressed="'+(attempt.guidePick===0)+'">不会改</button></div>'+
+    (attempt.guidePick!==null?'<div class="guide-feedback"><p id="guide-feedback" tabindex="-1">'+esc(guideText(q,attempt.guide))+'</p>'+
+     '<button class="primary" type="button" id="guide-next">'+(attempt.guide===0?'换到对方视角 →':'把两个判断合起来 →')+'</button></div>':'');
+  }
+  $('#strategy-choices').innerHTML='<legend>'+esc(guided?'哪些结果下，两边都不能靠改选多拿分？':q.prompt)+'</legend>'+
+   (guided?'<p class="fine">把这个方法也用在其他格子上。只改自己的动作也不能多拿分，双方都满足时，这一格就是纳什均衡。</p>':'')+q.options.map((label,i)=>
    '<label class="opt"><input type="radio" required name="strategy-pick" value="'+i+'" '+(attempt.pick===i?'checked':'')+'><span>'+esc(label)+'</span></label>').join('');
   const {done,correct}=stats.topics[lab.id];
   $('#stat').textContent=done?'本专题 '+correct+' / '+done+' 次符合题设':'';
@@ -160,16 +206,40 @@ function showStrategy(lab){
   const ok=q.winners.includes(attempt.pick);
   $('#verdict').textContent=ok?'这个选择符合题设':'再看看两种做法的差别';
   $('#verdict').className=ok?'good':'bad';
+  $('#feedback-label').textContent=q.equilibria?'均衡判断':'推荐策略';
+  $('#show-matrix').hidden=!q.equilibria;
   $('#strategy').textContent=q.strategy;
   $('#outcome').textContent=q.observe(attempt.pick);
   $('#steps').innerHTML=q.proof.map(line=>'<li>'+esc(line)+'</li>').join('');
  };
+ $('#guided-steps').onclick=e=>{
+  const option=e.target.closest('[data-guide-pick]');
+  if(option){
+   attempt.guidePick=Number(option.dataset.guidePick);
+   redraw();
+   $('#guide-feedback').focus();
+  }else if(e.target.closest('#guide-next')){
+   attempt.guide++;
+   attempt.guidePick=null;
+   redraw();
+   $(attempt.guide<2?'#guide-prompt':'#strategy-choices').focus();
+  }
+ };
  $('#strategy-topic').onchange=e=>{go(routeFor(e.target.value));$('#strategy-topic').focus();};
  $('#parameter').oninput=e=>{
+  if(attempt.pick!==null||!attempt.baseline)attempt.baseline=attempt.round;
   attempt.round=experiment(index,attempt.seed,Number(e.currentTarget.value));
   attempt.pick=null;
+  attempt.guidePick=null;
   redraw();
  };
+ function focusInView(target){
+  const el=$(target);
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'center'});
+ }
+ $('#tune').onclick=()=>focusInView('#parameter');
+ $('#show-matrix').onclick=()=>focusInView('#strategy-material .table');
  $('#new').onclick=()=>{newRound(lab);showStrategy(lab);};
  $('#retry').onclick=()=>{attempt.pick=null;redraw();form.querySelector('input').focus();};
  form.onsubmit=e=>{
@@ -240,8 +310,10 @@ document.addEventListener('click',e=>{
  if(demoButton)return warm(Number(demoButton.dataset.warm));
  const cmd=e.target.closest('[data-go]')?.dataset.go;
  if(!cmd)return;
- if(cmd==='intro'){
-  newRound(labs[labIndex.get('dilemma')],demoSpec);
+ if(cmd==='intro'||cmd==='intro-from-demo'){
+  const attempt=newRound(labs[labIndex.get('dilemma')],demoSpec);
+  attempt.guide=cmd==='intro-from-demo'?1:0;
+  attempt.guidePick=null;
   return go(routeFor('dilemma'));
  }
  if(cmd==='daily'){

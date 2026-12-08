@@ -34,7 +34,7 @@ const eqText=(cells,actions)=>cells.map(([i,j])=>pair([actions[i],actions[j]])).
 function equilibriumResult(matrix,actions,answers){
   const equilibria=pureNash(matrix),mask=equilibria.reduce((m,[i,j])=>m|(1<<(2*i+j)),0);
   const payoffs=equilibria.map(([i,j])=>`${pair([actions[i],actions[j]])} 得分 ${pair(matrix[i][j])}`).join('、');
-  return {matrix,table:matrixTable(matrix,actions),options:answers.map(([,label])=>label),
+  return {matrix,equilibria,table:matrixTable(matrix,actions),options:answers.map(([,label])=>label),
     winners:[answers.findIndex(([value])=>value===mask)],
     after:i=>`你选了「${answers[i][1]}」。本局的纯策略纳什均衡为 ${payoffs}。`};
 }

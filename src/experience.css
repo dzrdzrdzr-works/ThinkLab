@@ -40,12 +40,28 @@ button.card .end{font-size:13px;font-weight:500;color:#486c61}
 .material .spread,.col .panel>.spread{margin-bottom:14px}
 .material .table{background:#fdfefb}
 .material td,.material th{padding:10px 9px}
+.material td[data-changed]{background:#fff1c9;box-shadow:inset 0 -3px #b87924}
+.material td[data-equilibrium]{background:#e5f0e8}
+.material td[data-equilibrium="new"]{box-shadow:inset 0 0 0 2px #29705d}
+.material td[data-equilibrium="lost"]{background:#f7ede7}
+.material td[data-changed][data-equilibrium]{background:#fff1c9}
+.cell-tag{display:block;width:fit-content;margin-top:3px;padding:0 6px;border-radius:4px;background:#174f44;color:#fff;font-size:11px;font-weight:700}
+[data-equilibrium="lost"] .cell-tag{background:#843c24}
+#matrix-status:not([hidden]){margin:-9px 0 12px}
 #strategy-material{margin-top:16px}
 .parameter{margin:19px 0 13px}
 .parameter .spread{margin:0;gap:4px 12px;font-weight:600}
 .parameter output{font-variant-numeric:tabular-nums;color:var(--green)}
 .parameter input[type=range]{display:block;width:100%;height:28px;margin:5px 0;accent-color:var(--green)}
 .strategy-panel button[type=submit]{width:100%;margin-top:10px}
+.guided-options button{flex:1}
+.guided-options button[aria-pressed="true"]{background:var(--mint);border-color:var(--green)}
+.guide-feedback{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--mint)}
+#guided-steps .kicker{margin-bottom:6px}
+#guide-prompt{font-size:19px}
+[data-guiding="true"] .strategy-panel>.actions,[data-guiding="true"] .strategy-fine{display:none}
+.feedback-actions{gap:4px 12px}
+.feedback-actions [hidden]{display:none}
 .strategy-fine,.reference{margin-top:14px}
 .lineitem{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
 .lineitem p{margin:2px 0}
@@ -57,12 +73,27 @@ button.card .end{font-size:13px;font-weight:500;color:#486c61}
  .hero{gap:22px}
 }
 @media(max-width:790px){
- .hero{padding:24px 19px}
- .hero h1{font-size:clamp(31px,9vw,44px)}
+ .hero{padding:20px 19px;gap:16px}
+ .hero h1{font-size:clamp(29px,8.6vw,42px);margin-bottom:10px}
+ .hero>div>.kicker{margin-bottom:6px}
  .hero .lead{font-size:15px}
- .hero .actions{gap:8px}
+ .hero-fine{display:none}
+ .hero .actions{gap:8px;margin-top:12px}
  .hero .actions button{padding:10px 12px;font-size:14px}
  .demo{padding:17px}
+ .demo .spread{margin-bottom:7px}
+ .demo h2,.demo p{margin-bottom:6px}
+ .demo .table{margin:8px 0}
+ .demo-actions{margin-top:8px}
+ .demo .row button{min-height:44px}
+ .guided-head{margin-bottom:10px}
+ .guided-head h1{margin-bottom:6px}
+ .guided-head>p,.guided-workspace .material-heading,.guided-workspace .parameter>small{display:none}
+ .guided-workspace #seed{margin-top:4px;font-size:11px}
+ .guided-workspace{gap:12px}
+ .guided-workspace #strategy-material{margin-top:9px}
+ .guided-workspace #strategy-material .table{margin-top:8px;margin-bottom:9px}
+ .guided-workspace .parameter{margin:8px 0 0}
  .grid{gap:12px}
  .how .grid{gap:18px}
  .table th,.table td{padding:8px 6px;min-width:50px}
@@ -77,5 +108,15 @@ button.card .end{font-size:13px;font-weight:500;color:#486c61}
  .metrics>div{min-width:78px;padding:10px}
  .metrics b{font-size:21px}
  .metrics small{font-size:12px}
+}
+@media(max-width:400px) and (max-height:740px){
+ .hero .lead{display:none}
+ .hero{gap:12px;padding:15px}
+ .hero .actions{margin-top:8px}
+ .demo{padding:13px}
+ .demo .table th,.demo .table td{padding-block:6px}
+ .guided-head h1{font-size:22px}
+ .guided-workspace[data-guiding="true"] :is(.lab-picker,.parameter,#seed){display:none}
+ .guided-workspace[data-guiding="true"] .material :is(th,td){padding-block:7px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

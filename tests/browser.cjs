@@ -121,13 +121,32 @@ async function runSmoke(port,dir){
     const go=cmd=>click('[data-go="'+cmd+'"]');
     const nav=cmd=>click('#nav [data-go="'+cmd+'"]');
     const choice=async i=>{await click('#strategy-answer input[value="'+i+'"]');await click('#strategy-answer button[type=submit]');};
+    const walkGuide=async(fromDemo=false)=>{
+      assert.equal(await js('document.querySelector("#strategy-answer").hidden'),true);
+      if(!fromDemo){
+        assert.match(await read('#guide-prompt'),/你会改成不合作/);
+        await click('[data-guide-pick="1"]');
+        assert.match(await read('#guide-feedback'),/你继续合作得 3 分，改成不合作得 5 分/);
+        await click('#guide-next');
+      }
+      assert.match(await read('#guide-prompt'),/对方会改成不合作/);
+      await click('[data-guide-pick="1"]');
+      assert.match(await read('#guide-feedback'),/对方继续合作得 3 分，改成不合作得 5 分/);
+      await click('#guide-next');
+      assert.match(await read('#strategy-choices legend'),/两边都不能靠改选多拿分/);
+      assert.equal(await js('document.querySelector("#strategy-answer").hidden'),false);
+    };
     const read=selector=>js('document.querySelector('+JSON.stringify(selector)+').textContent');
     const value=selector=>js('document.querySelector('+JSON.stringify(selector)+').value');
     const adjust=n=>js('(()=>{const k=document.querySelector("#parameter");k.value='+n+';k.dispatchEvent(new Event("input"));})()');
     const stored=()=>js('JSON.parse(localStorage.getItem("thinklab.game-theory.v2"))');
     const table=selector=>js('[...document.querySelectorAll('+JSON.stringify(selector+' tr')+')].map(row=>[...row.cells].map(cell=>cell.textContent))');
-    const width=n=>call('Emulation.setDeviceMetricsOverride',{width:n,height:n>1000?900:844,deviceScaleFactor:1,mobile:n<600});
+    const width=(n,height=n>1000?900:844)=>call('Emulation.setDeviceMetricsOverride',{width:n,height,deviceScaleFactor:1,mobile:n<600});
     const columns=selector=>js('getComputedStyle(document.querySelector('+JSON.stringify(selector)+')).gridTemplateColumns.split(" ").length');
+    const firstScreen=async selector=>{
+      const bounds=await js('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight};})()');
+      assert.ok(bounds.top>=0&&bounds.bottom>bounds.top&&bounds.bottom<=bounds.height,selector+' fits in the first viewport: '+JSON.stringify(bounds));
+    };
     const noOverflow=async n=>{
       const [viewport,content,visible]=await js('[innerWidth,document.documentElement.scrollWidth,document.documentElement.clientWidth]');
       assert.equal(viewport,n,'layout viewport width');
@@ -155,11 +174,13 @@ async function runSmoke(port,dir){
     await click('[data-warm="1"]');
     assert.equal(await js('document.querySelector("[data-warm=\\\"1\\\"]").getAttribute("aria-pressed")'),'true');
     assert.equal(await stored(),null,'demo does not write records');
-    await click('#warm [data-go=intro]');
+    await click('#warm [data-go=intro-from-demo]');
     assert.equal(await js('location.hash'),'#strategy/dilemma');
     assert.equal(await columns('.workspace'),2);
     assert.deepEqual(await table('#strategy-material'),intro);
     assert.equal(await js('document.querySelector("#result").hidden'),true);
+    await walkGuide(true);
+    assert.equal(await stored(),null,'guide judgements do not grade the experiment');
     await choice(0);
     assert.match(await read('#verdict'),/符合题设/);
     assert.match(await read('#strategy'),/最后落在双方不合作/);
@@ -168,10 +189,14 @@ async function runSmoke(port,dir){
     assert.equal(await js('document.querySelector("#steps").children.length'),3);
     await screenshot('desktop-experiment',true);
     const initial=await read('#seed');
+    await click('#tune');
+    assert.equal(await js('document.activeElement.id'),'parameter');
     await adjust(2);
     assert.equal(await read('#seed'),initial);
     assert.deepEqual(await table('#strategy-material'),[['你 ＼ 对方','合作','不合作'],['合作','（3，3）','（0，3）'],['不合作','（3，0）','（1，1）']]);
     assert.equal(await js('document.querySelector("#result").hidden'),true);
+    assert.equal(await js('document.querySelectorAll("td[data-changed]").length'),2);
+    assert.equal(await js('document.querySelectorAll("td[data-equilibrium]").length'),0);
     assert.deepEqual((await stored()).topics.dilemma,{done:1,correct:1});
     await choice(0);
     assert.match(await read('#verdict'),/再看看/);
@@ -181,6 +206,10 @@ async function runSmoke(port,dir){
     assert.equal(await js('document.querySelectorAll("#strategy-answer input:checked").length'),0);
     await choice(2);
     assert.match(await read('#verdict'),/符合题设/);
+    assert.equal(await read('[data-equilibrium=new] .cell-tag'),'新增均衡');
+    assert.equal(await read('[data-equilibrium=stable] .cell-tag'),'均衡');
+    await click('#show-matrix');
+    assert.equal(await js('document.activeElement.matches("#strategy-material .table")'),true);
     assert.deepEqual((await stored()).topics.dilemma,{done:3,correct:2});
     await click('#new');
     assert.notEqual(await read('#seed'),initial);
@@ -233,12 +262,16 @@ async function runSmoke(port,dir){
       await noOverflow(390);
     }
     await nav('home');
+    await firstScreen('[data-warm="0"]');
+    await firstScreen('[data-warm="1"]');
     await screenshot('mobile-home');
     await go('intro');
+    await firstScreen('[data-guide-pick="1"]');
     await screenshot('mobile-experiment');
+    await walkGuide();
     await choice(0);
     await screenshot('mobile-feedback');
-    await width(320);
+    await width(320,667);
     await noOverflow(320);
     await nav('concepts');
     await noOverflow(320);
@@ -246,6 +279,13 @@ async function runSmoke(port,dir){
     await noOverflow(320);
     await nav('home');
     await noOverflow(320);
+    await firstScreen('[data-warm="0"]');
+    await firstScreen('[data-warm="1"]');
+    await screenshot('small-home');
+    await go('intro');
+    await firstScreen('[data-guide-pick="1"]');
+    await firstScreen('[data-guide-pick="0"]');
+    await screenshot('small-experiment');
     console.log('PASS mobile layout (390/320px), submission and explanations for all nine labs, legacy experiment link');
 
     await offlineSmoke({visit,ready,js,click,dir});
