@@ -31,7 +31,25 @@ const html = text('shell.html').replace(/<!--PWA-->|\/\*(?:STYLE|SCRIPTS)\*\//g,
   return value;
 });
 if (slots.size) throw Error('Missing template slots ' + [...slots.keys()]);
+const installLab = `<script>
+if (/^https?:$/.test(location.protocol)) {
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest';
+  manifest.href = './manifest.webmanifest';
+  document.head.append(manifest);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script>`;
+const labScripts = text('game-theory.mjs').replace(/^export /gm, '') + '\n;\n' + text('game-theory-ui.js');
+if (/<\/script\b/i.test(labScripts)) throw Error('Escape inline closing script tags before bundling');
+const lab = text('game-theory.html').replace('<!--INSTALL-->',()=>installLab).replace('/*EXPERIMENTS*/',()=>labScripts);
 const assets = {
+  'game-theory/index.html':lab,
+  'game-theory/manifest.webmanifest':JSON.stringify({
+    id:'./index.html',name:'ThinkLab · 策略实验室',short_name:'策略实验室',start_url:'./index.html',scope:'./',
+    display:'standalone',background_color:'#f6f4e9',theme_color:'#13362d',
+    icons:[{src:'../icon-192.png',sizes:'192x192',type:'image/png'},{src:'../icon-512.png',sizes:'512x512',type:'image/png'}]
+  },null,2)+'\n',
   'index.html':html,
   'manifest.webmanifest':text('manifest.webmanifest'),
   'icon-192.png':read('icon-192.png'),
@@ -45,6 +63,7 @@ const sw = template.replace('__VERSION__',version)
   .replace('/*ASSETS*/[]',() => JSON.stringify(Object.keys(assets)));
 fs.mkdirSync(dir,{recursive:true});
 for (const [name,data] of Object.entries({...assets, 'sw.js':sw, '.nojekyll':''})) {
+  fs.mkdirSync(path.dirname(path.join(dir,name)),{recursive:true});
   fs.writeFileSync(path.join(dir,name), data);
 }
 console.log('Built docs/index.html and offline cache ' + version);

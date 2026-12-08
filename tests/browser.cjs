@@ -102,6 +102,23 @@ async function runSmoke(port,dir){
     await call('DOM.setFileInputFiles',{nodeId,files:[file]});
     await until('reimported report',()=>js('!!document.querySelector("#sessions button")'));
     await click('#sessions button');await verify();
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../docs/game-theory/index.html')).href});
+    await until('mobile strategy app',()=>js('document.querySelectorAll("#course button").length===7'));
+    assert.equal(await js('document.documentElement.scrollWidth'),390);
+    assert.equal(await js('document.querySelector("#result").hidden'),true);
+    await click('#options button');
+    assert.equal(await js('document.querySelector("#theory").open'),false);
+    assert.ok(await js('document.querySelector("#strategy").textContent.length>0'));
+    await click('#theory summary');
+    assert.equal(await js('document.querySelector("#steps").children.length'),3);
+    const initial=await js('document.querySelector("#seed").textContent');
+    await js('const k=document.querySelector("#parameter");k.value=4;k.dispatchEvent(new Event("input"));void 0');
+    assert.equal(await js('document.querySelector("#seed").textContent'),initial);
+    assert.equal(await js('document.querySelector("#result").hidden'),true);
+    await click('#new');
+    assert.notEqual(await js('document.querySelector("#seed").textContent'),initial);
+    console.log('PASS mobile strategy app, strategy-first reveal and parameter replay');
     assert.deepEqual(errors,[]);
     console.log('PASS quick assessment, pause/save/resume, two-step grading, report, JSON download and restore');
   }finally{
