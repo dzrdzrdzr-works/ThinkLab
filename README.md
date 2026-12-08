@@ -12,7 +12,7 @@ ThinkLab 是一个中文开卷自测工具。先做一个关键判断，再给�
 
 ## 博弈论策略实验室
 
-[打开手机网页小程序](https://dzrdzrdzr-works.github.io/ThinkLab/game-theory/index.html)。七种实验可换条件、改关键参数、在同一情境重试；先显示直接策略，展开「详尽解答」才看公式。原测评独立保留，实验次数也不计入旧成绩。
+[打开手机网页小程序](https://dzrdzrdzr-works.github.io/ThinkLab/#strategy)。七种实验可换条件、改关键参数、在同一情境重试；先显示直接策略，展开「详尽解答」才看公式。原测评独立保留，实验次数也不计入旧成绩。
 
 ## 从哪里开始
 

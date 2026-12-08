@@ -32,9 +32,10 @@ for (const [index,lab] of labs.entries()){
  }
  if(!['contest','auction'].includes(lab.id))assert.ok(outcomes.size>1,lab.id);
 }
-const page=fs.readFileSync(new URL('../docs/game-theory/index.html',import.meta.url),'utf8');
+const page=fs.readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
 assert.match(page,/<details[^>]+id="theory">/);
-assert.match(page,/manifest.webmanifest/);
+assert.match(page,/class="workspace"/);
+assert.match(fs.readFileSync(new URL('../docs/game-theory/index.html',import.meta.url),'utf8'),/\.\.\/index\.html#strategy/);
 assert.match(fs.readFileSync(new URL('../docs/sw.js',import.meta.url),'utf8'),/game-theory\/index\.html/);
 console.log('PASS strategy experiments: '+count+' generated rounds, exact thresholds/variants and offline bundle');
 

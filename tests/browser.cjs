@@ -104,10 +104,13 @@ async function runSmoke(port,dir){
     await click('#sessions button');await verify();
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../docs/game-theory/index.html')).href});
-    await until('mobile strategy app',()=>js('document.querySelectorAll("#course button").length===7'));
+    await until('mobile strategy app inside original UI',()=>js('document.querySelectorAll("#strategy-topic option").length===7'));
+    assert.equal(await js('location.hash'), '#strategy');
+    assert.equal(await js('document.querySelector("#nav .active").textContent'), '博弈论实验');
+    assert.equal(await js('document.querySelectorAll(".workspace .panel").length'),2);
     assert.equal(await js('document.documentElement.scrollWidth'),390);
     assert.equal(await js('document.querySelector("#result").hidden'),true);
-    await click('#options button');
+    await click('#strategy-answer input');await click('#strategy-answer button[type=submit]');
     assert.equal(await js('document.querySelector("#theory").open'),false);
     assert.ok(await js('document.querySelector("#strategy").textContent.length>0'));
     await click('#theory summary');
@@ -118,7 +121,12 @@ async function runSmoke(port,dir){
     assert.equal(await js('document.querySelector("#result").hidden'),true);
     await click('#new');
     assert.notEqual(await js('document.querySelector("#seed").textContent'),initial);
-    console.log('PASS mobile strategy app, strategy-first reveal and parameter replay');
+    await click('#nav [data-go=home]');
+    assert.equal(await js('location.hash'), '');
+    await click('#nav [data-go=strategy]');
+    assert.equal(await js('location.hash'), '#strategy');
+    assert.equal(await js('JSON.parse(localStorage.getItem("thinklab.game-theory.v1")).done'),1);
+    console.log('PASS original ThinkLab UI, mobile strategy, strategy-first reveal and parameter replay');
     assert.deepEqual(errors,[]);
     console.log('PASS quick assessment, pause/save/resume, two-step grading, report, JSON download and restore');
   }finally{

@@ -26,7 +26,7 @@ function levelSelect(id){
  return `<label>难度　<select id="${id}">${levels.slice(1).map((t,i)=>`<option value="${i+1}" ${level===i+1?'selected':''}>${t}</option>`).join('')}</select></label>`;
 }
 function page(html,active='home'){
- $('#nav').innerHTML=[['home','测评'],['train','训练'],['library','方法库'],['history','我的记录']].map(([id,t])=>button(t,id,id===active?'active':'')).join('');
+ $('#nav').innerHTML=[['home','测评'],['train','训练'],['strategy','博弈论实验'],['library','方法库'],['history','我的记录']].map(([id,t])=>button(t,id,id===active?'active':'')).join('');
  $('#nav .active')?.setAttribute('aria-current','page');
  $('#download').href=online?'./index.html':location.href.split('#')[0];
  $('#download').textContent=online?'↓ 离线版':'↓ 保存副本';
@@ -48,7 +48,7 @@ function home(){
  const resume=pending?`<section class="resume spread"><div><b>继续上次的${modes[pending.mode]}</b><br><small>${titles[current.k]} · ${levels[current.l]} · 已提交 ${pending.i+Number(pending.feedback)} / ${n} 题</small></div>${button('继续作答 →','resume','primary')}</section>`:'';
  const next=due.length?`<div class="note spread"><b>有 ${due.length} 项到了约定的复测日期</b>${button('查看复测安排','train')}</div>`:last&&!pending?`<div class="spread recent"><span>上次练习　${titles[last.k]} · ${question(last).name}</span>${button('回看报告','report:'+last.group,'link')}</div>`:'';
  page(`${resume}${next}<section class="hero"><div><div class="kicker">思维实验室　 /　 开卷自测</div><h1>资料都给你，<br>你会怎么解决？</h1><p class="lead">把解题拆成两步。即使最后答对，也能看出中途漏掉了什么。学一种方法，再换个场景试试。</p>
- ${actions(button('快速测评 · 6 题','quick:all','primary'),button('综合测评 · 12 题','survey:all'))}
+ ${actions(button('快速测评 · 6 题','quick:all','primary'),button('综合测评 · 12 题','survey:all'),button('博弈论实验','strategy'))}
  <p class="fine" style="margin-top:14px">免费 · 不限时 · 可中途暂停 · 支持离线</p></div>
  <aside class="demo"><div class="spread"><span class="kicker">先试一道　 /　 不计分</span>${badge('任务规划')}</div><h2>提前做完，就能提前结束吗？</h2><p>两组同时开工。挂画要 30 分钟，摆展台要 20 分钟。等两组都完成，再一起验收 10 分钟。</p>
  <div class="lines" aria-hidden="true"><b>甲组</b><div class="track"><span class="a">挂画 30</span><span class="c">验收 10</span></div><b>乙组</b><div class="track"><span id="bench" class="b">展台 20</span></div></div>

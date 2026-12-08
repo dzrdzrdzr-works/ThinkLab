@@ -1,7 +1,7 @@
 'use strict';
 const scopeURL = new URL(self.registration.scope);
 const prefix = 'thinklab:' + encodeURIComponent(scopeURL.pathname) + ':';
-const cacheName = prefix + '47a859bd6b73984f';
+const cacheName = prefix + 'fbaf96c99c6d7bfc';
 const names = ["game-theory/index.html","game-theory/manifest.webmanifest","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const urls = names.map(name => new URL(name, scopeURL).href);
 const home = new URL('index.html', scopeURL).href;

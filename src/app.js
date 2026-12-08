@@ -187,15 +187,16 @@ function submit(form){
 
 
 const validPage=cmd=>typeof cmd==='string'&&(
- ['home','train','library','history','errors','about','resume'].includes(cmd)||
+ ['home','train','library','history','errors','about','resume','strategy'].includes(cmd)||
  (cmd.startsWith('report:')&&/^[0-9-]+$/.test(cmd.slice(7)))||
  (cmd.startsWith('lesson:')&&bookIds().includes(cmd.slice(7)))||
  (cmd.startsWith('method:')&&keys.includes(cmd.slice(7))));
 function remember(cmd,replace=false){
  if(!validPage(cmd))return;
  try{
-  if(replace||window.history.state===cmd)window.history.replaceState(cmd,'');
-  else window.history.pushState(cmd,'');
+  const url=cmd==='strategy'?'#strategy':location.hash==='#strategy'?location.pathname+location.search:undefined;
+  if(replace||window.history.state===cmd)window.history.replaceState(cmd,'',url);
+  else window.history.pushState(cmd,'',url);
  }catch{/* Embedded file viewers may not allow the History API. */}
 }
 function showRoute(cmd){
@@ -203,6 +204,7 @@ function showRoute(cmd){
  const [op,k]=cmd.split(':');
  if(op==='resume'&&pending){run=pending;return step()}
  if(op==='report')return showReport(groupRows(k));
+ if(op==='strategy')return showStrategy();
  if(op==='lesson')return lesson(k);
  if(op==='method')return page(col(`<h1>${titles[k]}</h1><p>${packs[k].intro}</p><div class="stack">${lessons[k].map((_,i)=>lessonCard(k+'-'+i)).join('')}</div>${actions(button('完整专项学习','path:'+k),button('全部方法','library'))}`),'library');
  return ({train:training,errors:errorBook,history:showHistory,about,library,home}[op]||home)();
@@ -272,4 +274,4 @@ window.addEventListener('popstate',e=>{capture();run=null;showRoute(e.state)});
 window.addEventListener('storage',e=>{
  if(e.key===storeKey||e.key===null){saved=false;storageWarning()}
 });
-load();remember('home',true);home();
+load();const firstRoute=location.hash==='#strategy'?'strategy':'home';remember(firstRoute,true);showRoute(firstRoute);
